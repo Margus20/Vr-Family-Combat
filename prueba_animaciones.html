@@ -40,15 +40,6 @@
             overflow: hidden;
             box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
         }
-        #escenario::before {
-            content: '';
-            position: absolute;
-            bottom: 35%;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: rgba(0,0,0,0.2);
-        }
         #personaje {
             position: absolute;
             bottom: 35%;
@@ -60,6 +51,9 @@
             max-height: 320px;
             transition: left 0.3s ease;
             filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));
+        }
+        #personaje.volteado {
+            transform: translateX(-50%) scaleX(-1);
         }
         #controles {
             max-width: 900px;
@@ -109,6 +103,7 @@
             text-align: center;
             box-shadow: 0 4px 0 rgba(0,0,0,0.3);
             font-family: 'Arial Black', Arial, sans-serif;
+            user-select: none;
         }
         .btn:hover {
             transform: translateY(-2px);
@@ -123,6 +118,7 @@
         .btn-defensa { background: linear-gradient(135deg, #2196F3, #1565C0); }
         .btn-especial { background: linear-gradient(135deg, #FF9800, #E65100); }
         .btn-combo { background: linear-gradient(135deg, #9C27B0, #6A1B9A); }
+        .btn-reaccion { background: linear-gradient(135deg, #607D8B, #37474F); }
         #info {
             max-width: 900px;
             margin: 15px auto;
@@ -207,9 +203,9 @@
         <div class="grupo">
             <div class="grupo-titulo">💥 Reacciones</div>
             <div class="botones">
-                <button class="btn" onclick="animar('hit')">Recibir Golpe</button>
-                <button class="btn" onclick="animar('defeat')">Derrota</button>
-                <button class="btn" onclick="animar('victory')">Victoria</button>
+                <button class="btn btn-reaccion" onclick="animar('hit')">Recibir Golpe</button>
+                <button class="btn btn-reaccion" onclick="animar('defeat')">Derrota</button>
+                <button class="btn btn-reaccion" onclick="animar('victory')">Victoria</button>
             </div>
         </div>
     </div>
@@ -221,6 +217,9 @@
         let personaje = document.getElementById('personaje');
         let info = document.getElementById('info');
         let comboActivo = false;
+
+        // Lista de animaciones que miran hacia la IZQUIERDA y necesitan voltearse
+        const animacionesIzquierda = ['idle', 'walk', 'crouch', 'victory'];
 
         const animaciones = {
             idle: {
@@ -415,7 +414,7 @@
         };
 
         const combos = {
-            basico: ['idle', 'punch', 'kick', 'idle'],
+            basico: ['punch', 'kick', 'idle'],
             aereo: ['jump', 'jump_punch_right', 'idle'],
             poder: ['crouch', 'uppercut', 'special', 'victory'],
             defensivo: ['high_defense', 'punch', 'kick', 'idle']
@@ -425,6 +424,14 @@
             if (intervaloAnimacion) {
                 clearInterval(intervaloAnimacion);
                 intervaloAnimacion = null;
+            }
+        }
+
+        function aplicarVolteo(nombre) {
+            if (animacionesIzquierda.includes(nombre)) {
+                personaje.classList.add('volteado');
+            } else {
+                personaje.classList.remove('volteado');
             }
         }
 
@@ -439,6 +446,7 @@
                 return;
             }
 
+            aplicarVolteo(nombre);
             frameActual = 0;
             animacionActual = nombre;
             info.textContent = '▶ ' + nombre.toUpperCase();
@@ -484,6 +492,7 @@
                         return;
                     }
                     
+                    aplicarVolteo(secuencia[i]);
                     frameActual = 0;
                     personaje.src = anim.frames[0];
                     
@@ -504,20 +513,4 @@
                         personaje.src = anim.frames[frameActual];
                     }, intervalo);
                     
-                    if (anim.loop) {
-                        setTimeout(() => {
-                            detenerAnimacion();
-                            resolve();
-                        }, duracionTotal);
-                    }
-                });
-                
-                await new Promise(r => setTimeout(r, 100));
-            }
-            
-            comboActivo = false;
-            info.textContent = '✅ Combo completado';
-            setTimeout(() => animar('idle'), 300);
-        }
-
-        // Iniciar 
+                    i
