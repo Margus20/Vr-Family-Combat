@@ -2,7 +2,7 @@ let animacionActual = null;
 let frameActual = 0;
 let intervaloAnimacion = null;
 let comboActivo = false;
-let posicionOriginal = 50;
+let posicionActual = 50;
 
 function detenerAnimacion() {
     if (intervaloAnimacion) {
@@ -29,22 +29,14 @@ function aplicarDesplazamiento(anim, progreso) {
     const curvaElevacion = 4 * progreso * (1 - progreso);
     const elevacionActual = elevacionTotal * curvaElevacion;
     
-    personaje.style.left = `calc(${posicionOriginal}% + ${desplazamientoActual}px)`;
+    personaje.style.left = `calc(${posicionActual}% + ${desplazamientoActual}px)`;
     personaje.style.bottom = `calc(28% + ${elevacionActual}px)`;
-}
-
-function resetearPosicion() {
-    personaje.style.transition = 'left 0.3s ease, bottom 0.3s ease';
-    personaje.style.left = '50%';
-    personaje.style.bottom = '28%';
-    setTimeout(() => {
-        personaje.style.transition = '';
-    }, 300);
 }
 
 function animar(nombre) {
     if (comboActivo) return;
     
+    // Detener cualquier animación anterior inmediatamente
     detenerAnimacion();
 
     const anim = animaciones[nombre];
@@ -58,43 +50,60 @@ function animar(nombre) {
     animacionActual = nombre;
     info.textContent = '▶ ' + nombre.toUpperCase();
 
-    personaje.style.transition = 'none';
-    posicionOriginal = 50;
-    personaje.style.left = '50%';
-    personaje.style.bottom = '28%';
-
+    // Mostrar el primer frame inmediatamente
     personaje.src = anim.frames[0];
-    aplicarDesplazamiento(anim, 0);
+    
+    // Aplicar posición inicial si tiene desplazamiento
+    if (anim.desplazamiento || anim.elevacion) {
+        aplicarDesplazamiento(anim, 0);
+    }
 
     const intervalo = 1000 / anim.fps;
     const totalFrames = anim.frames.length;
 
     intervaloAnimacion = setInterval(() => {
+        // Incrementar frame
         frameActual++;
         
-        const progreso = frameActual / totalFrames;
-        aplicarDesplazamiento(anim, progreso);
-        
-        if (frameActual >= anim.frames.length) {
+        // Si ya mostramos todos los frames
+        if (frameActual >= totalFrames) {
+            detenerAnimacion();
+            
+            // Solo idle y walk son animaciones en loop
             if (anim.loop) {
                 frameActual = 0;
+                personaje.src = anim.frames[0];
             } else {
-                detenerAnimacion();
+                // Las demás animaciones se ejecutan una vez
                 info.textContent = '✓ ' + nombre.toUpperCase() + ' completada';
                 
-                posicionOriginal = 50;
-                resetearPosicion();
+                // Mantener la posición final si hubo desplazamiento
+                if (anim.desplazamiento) {
+                    const desplazamientoEnPorcentaje = (anim.desplazamiento / 10);
+                    posicionActual += desplazamientoEnPorcentaje;
+                    posicionActual = Math.max(10, Math.min(90, posicionActual));
+                    personaje.style.left = `${posicionActual}%`;
+                    personaje.style.bottom = '28%';
+                }
                 
+                // Volver al idle después de 500ms
                 setTimeout(() => {
                     if (!comboActivo) {
                         animar('idle');
                     }
-                }, 300);
+                }, 500);
                 return;
             }
+        } else {
+            // Mostrar el siguiente frame
+            personaje.src = anim.frames[frameActual];
+            
+            // Aplicar desplazamiento progresivo
+            if (anim.desplazamiento || anim.elevacion) {
+                const progreso = frameActual / totalFrames;
+                aplicarDesplazamiento(anim, progreso);
+            }
         }
-        
-        personaje.src = anim.frames[frameActual];
     }, intervalo);
 }
 
@@ -127,19 +136,24 @@ async function ejecutarCombo(nombreCombo) {
                 
                 intervaloAnimacion = setInterval(() => {
                     frameActual++;
-                    const progreso = frameActual / totalFrames;
-                    aplicarDesplazamiento(anim, progreso);
                     
-                    if (frameActual >= anim.frames.length) {
+                    if (frameActual >= totalFrames) {
                         if (anim.loop && !esUltima) {
                             frameActual = 0;
+                            personaje.src = anim.frames[0];
                         } else {
                             detenerAnimacion();
                             resolve();
                             return;
                         }
+                    } else {
+                        personaje.src = anim.frames[frameActual];
+                        
+                        if (anim.desplazamiento || anim.elevacion) {
+                            const progreso = frameActual / totalFrames;
+                            aplicarDesplazamiento(anim, progreso);
+                        }
                     }
-                    personaje.src = anim.frames[frameActual];
                 }, intervalo);
                 
                 setTimeout(() => {
@@ -156,8 +170,9 @@ async function ejecutarCombo(nombreCombo) {
     
     comboActivo = false;
     detenerAnimacion();
-    posicionOriginal = 50;
-    resetearPosicion();
+    posicionActual = 50;
+    personaje.style.left = '50%';
+    personaje.style.bottom = '28%';
     info.textContent = '✅ Combo completado';
     setTimeout(() => animar('idle'), 200);
 }
