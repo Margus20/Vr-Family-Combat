@@ -56,9 +56,9 @@ const animaciones = {
             R + 'marcos_tulio_jump_02.png',
             R + 'marcos_tulio_jump_03.png'
         ],
-        fps: 12,
+        fps: 8,
         loop: false,
-        elevacion: -90
+        elevacion: 90
     },
     crouch: {
         frames: [
@@ -122,31 +122,31 @@ const animaciones = {
     },
     flying_kick: {
         frames: [R + 'marcos_tulio_flying_kick_01.png'],
-        fps: 12,
+        fps: 6,
         loop: false,
         desplazamiento: 160,
-        elevacion: -110
+        elevacion: 110
     },
     spinning_kick: {
         frames: [R + 'marcos_tulio_spinning_kick_01.png'],
-        fps: 12,
+        fps: 6,
         loop: false,
         desplazamiento: 140,
-        elevacion: -100
+        elevacion: 100
     },
     jump_punch_left: {
         frames: [R + 'marcos_tulio_jump_punch_left_01.png'],
-        fps: 15,
+        fps: 6,
         loop: false,
         desplazamiento: 120,
-        elevacion: -100
+        elevacion: 100
     },
     jump_punch_right: {
         frames: [R + 'marcos_tulio_jump_punch_right_01.png'],
-        fps: 15,
+        fps: 6,
         loop: false,
         desplazamiento: 120,
-        elevacion: -100
+        elevacion: 100
     },
     uppercut: {
         frames: [R + 'marcos_tulio_uppercut_01.png'],
@@ -164,31 +164,31 @@ const animaciones = {
     },
     backflip: {
         frames: framesBackflip,
-        fps: 15,
+        fps: 6,
         loop: false,
         desplazamiento: -200,
-        elevacion: -80
+        elevacion: 80
     },
     forwardflip: {
         frames: invertir(framesBackflip),
-        fps: 15,
+        fps: 6,
         loop: false,
         desplazamiento: 200,
-        elevacion: -80
+        elevacion: 80
     },
     flip: {
         frames: framesFlip,
-        fps: 15,
+        fps: 6,
         loop: false,
         desplazamiento: 180,
-        elevacion: -70
+        elevacion: 70
     },
     flip_atras: {
         frames: invertir(framesFlip),
-        fps: 15,
+        fps: 6,
         loop: false,
         desplazamiento: -180,
-        elevacion: -70
+        elevacion: 70
     },
     low_defense: {
         frames: [R + 'marcos_tulio_low_defense_01.png'],
