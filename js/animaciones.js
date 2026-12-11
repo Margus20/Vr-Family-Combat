@@ -24,8 +24,10 @@ const framesFlip = [
     R + 'marcos_tulio_flip_05.png'
 ];
 
-// Lista de animaciones que miran hacia la IZQUIERDA y necesitan voltearse
-const animacionesIzquierda = ['idle', 'walk', 'crouch', 'victory'];
+// Todos los sprites fueron generados mirando hacia la DERECHA, así que
+// ninguna animación necesita volteo base. La lista queda vacía y el
+// volteo lo decide únicamente la orientación (botón Girar) en el controlador.
+const animacionesIzquierda = [];
 
 const animaciones = {
     idle: {
@@ -35,7 +37,7 @@ const animaciones = {
             R + 'marcos_tulio_idle_03.png',
             R + 'marcos_tulio_idle_04.png'
         ],
-        fps: 6,
+        fps: 8,
         loop: true
     },
     walk: {
