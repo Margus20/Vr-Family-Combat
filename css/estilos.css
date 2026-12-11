@@ -1,0 +1,144 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Arial Black', Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 10px;
+}
+
+h1 {
+    text-align: center;
+    color: #ffd700;
+    font-size: clamp(18px, 4vw, 28px);
+    margin: 10px 0;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+#escenario {
+    width: 100%;
+    max-width: 900px;
+    height: 60vh;
+    min-height: 300px;
+    max-height: 500px;
+    margin: 0 auto 15px auto;
+    background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 65%, #228B22 65%, #1a6b1a 100%);
+    border: 4px solid #ffd700;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+#personaje {
+    position: absolute;
+    bottom: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    height: 55%;
+    max-height: 320px;
+    transition: left 0.3s ease;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));
+}
+
+#personaje.volteado {
+    transform: translateX(-50%) scaleX(-1);
+}
+
+#controles {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.grupo {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 10px;
+    border: 2px solid rgba(255,255,255,0.1);
+}
+
+.grupo-titulo {
+    text-align: center;
+    color: #ffd700;
+    font-size: clamp(14px, 3vw, 18px);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.botones {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+@media (min-width: 600px) {
+    .botones {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 900px) {
+    .botones {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.btn {
+    padding: 12px 8px;
+    border: none;
+    border-radius: 8px;
+    font-size: clamp(11px, 2.5vw, 14px);
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: white;
+    text-align: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+    font-family: 'Arial Black', Arial, sans-serif;
+    user-select: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 rgba(0,0,0,0.3);
+}
+
+.btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+}
+
+.btn-movimiento { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+.btn-ataque { background: linear-gradient(135deg, #e94560, #c62828); }
+.btn-defensa { background: linear-gradient(135deg, #2196F3, #1565C0); }
+.btn-especial { background: linear-gradient(135deg, #FF9800, #E65100); }
+.btn-combo { background: linear-gradient(135deg, #9C27B0, #6A1B9A); }
+.btn-reaccion { background: linear-gradient(135deg, #607D8B, #37474F); }
+
+#info {
+    max-width: 900px;
+    margin: 15px auto;
+    padding: 12px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 8px;
+    text-align: center;
+    font-size: clamp(12px, 2.5vw, 16px);
+    border: 2px solid #ffd700;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
