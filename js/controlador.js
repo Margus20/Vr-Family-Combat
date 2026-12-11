@@ -2,6 +2,7 @@ let animacionActual = null;
 let frameActual = 0;
 let intervaloAnimacion = null;
 let comboActivo = false;
+let posicionOriginal = 50;
 
 function detenerAnimacion() {
     if (intervaloAnimacion) {
@@ -16,6 +17,29 @@ function aplicarVolteo(nombre) {
     } else {
         personaje.classList.remove('volteado');
     }
+}
+
+function aplicarDesplazamiento(anim, progreso) {
+    if (!anim.desplazamiento && !anim.elevacion) return;
+    
+    const desplazamientoTotal = anim.desplazamiento || 0;
+    const elevacionTotal = anim.elevacion || 0;
+    
+    const desplazamientoActual = desplazamientoTotal * progreso;
+    const curvaElevacion = 4 * progreso * (1 - progreso);
+    const elevacionActual = elevacionTotal * curvaElevacion;
+    
+    personaje.style.left = `calc(${posicionOriginal}% + ${desplazamientoActual}px)`;
+    personaje.style.bottom = `calc(28% + ${elevacionActual}px)`;
+}
+
+function resetearPosicion() {
+    personaje.style.transition = 'left 0.3s ease, bottom 0.3s ease';
+    personaje.style.left = '50%';
+    personaje.style.bottom = '28%';
+    setTimeout(() => {
+        personaje.style.transition = '';
+    }, 300);
 }
 
 function animar(nombre) {
@@ -34,12 +58,22 @@ function animar(nombre) {
     animacionActual = nombre;
     info.textContent = '▶ ' + nombre.toUpperCase();
 
+    personaje.style.transition = 'none';
+    posicionOriginal = 50;
+    personaje.style.left = '50%';
+    personaje.style.bottom = '28%';
+
     personaje.src = anim.frames[0];
+    aplicarDesplazamiento(anim, 0);
 
     const intervalo = 1000 / anim.fps;
+    const totalFrames = anim.frames.length;
 
     intervaloAnimacion = setInterval(() => {
         frameActual++;
+        
+        const progreso = frameActual / totalFrames;
+        aplicarDesplazamiento(anim, progreso);
         
         if (frameActual >= anim.frames.length) {
             if (anim.loop) {
@@ -47,6 +81,10 @@ function animar(nombre) {
             } else {
                 detenerAnimacion();
                 info.textContent = '✓ ' + nombre.toUpperCase() + ' completada';
+                
+                posicionOriginal = 50;
+                resetearPosicion();
+                
                 setTimeout(() => {
                     if (!comboActivo) {
                         animar('idle');
@@ -85,9 +123,13 @@ async function ejecutarCombo(nombreCombo) {
                 const intervalo = 1000 / anim.fps;
                 const esUltima = (i === secuencia.length - 1);
                 const duracionMaxima = esUltima && anim.loop ? 1200 : (anim.frames.length * 1000 / anim.fps) + 200;
+                const totalFrames = anim.frames.length;
                 
                 intervaloAnimacion = setInterval(() => {
                     frameActual++;
+                    const progreso = frameActual / totalFrames;
+                    aplicarDesplazamiento(anim, progreso);
+                    
                     if (frameActual >= anim.frames.length) {
                         if (anim.loop && !esUltima) {
                             frameActual = 0;
@@ -114,6 +156,8 @@ async function ejecutarCombo(nombreCombo) {
     
     comboActivo = false;
     detenerAnimacion();
+    posicionOriginal = 50;
+    resetearPosicion();
     info.textContent = '✅ Combo completado';
     setTimeout(() => animar('idle'), 200);
 }
