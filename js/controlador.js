@@ -47,9 +47,11 @@ function animar(nombre) {
             } else {
                 detenerAnimacion();
                 info.textContent = '✓ ' + nombre.toUpperCase() + ' completada';
-                if (!comboActivo) {
-                    setTimeout(() => animar('idle'), 500);
-                }
+                setTimeout(() => {
+                    if (!comboActivo) {
+                        animar('idle');
+                    }
+                }, 300);
                 return;
             }
         }
@@ -67,47 +69,51 @@ async function ejecutarCombo(nombreCombo) {
     comboActivo = true;
     info.textContent = '🔥 COMBO: ' + nombreCombo.toUpperCase();
     
-    for (let i = 0; i < secuencia.length; i++) {
-        await new Promise((resolve) => {
-            const anim = animaciones[secuencia[i]];
-            if (!anim) {
-                resolve();
-                return;
-            }
-            
-            aplicarVolteo(secuencia[i]);
-            frameActual = 0;
-            personaje.src = anim.frames[0];
-            
-            const duracionTotal = (anim.frames.length * 1000) / anim.fps;
-            const intervalo = 1000 / anim.fps;
-            
-            intervaloAnimacion = setInterval(() => {
-                frameActual++;
-                if (frameActual >= anim.frames.length) {
-                    if (anim.loop && i < secuencia.length - 2) {
-                        frameActual = 0;
-                    } else {
-                        detenerAnimacion();
-                        resolve();
-                        return;
-                    }
+    try {
+        for (let i = 0; i < secuencia.length; i++) {
+            await new Promise((resolve) => {
+                const anim = animaciones[secuencia[i]];
+                if (!anim) {
+                    resolve();
+                    return;
                 }
-                personaje.src = anim.frames[frameActual];
-            }, intervalo);
-            
-            if (anim.loop) {
+                
+                aplicarVolteo(secuencia[i]);
+                frameActual = 0;
+                personaje.src = anim.frames[0];
+                
+                const intervalo = 1000 / anim.fps;
+                const esUltima = (i === secuencia.length - 1);
+                const duracionMaxima = esUltima && anim.loop ? 1200 : (anim.frames.length * 1000 / anim.fps) + 200;
+                
+                intervaloAnimacion = setInterval(() => {
+                    frameActual++;
+                    if (frameActual >= anim.frames.length) {
+                        if (anim.loop && !esUltima) {
+                            frameActual = 0;
+                        } else {
+                            detenerAnimacion();
+                            resolve();
+                            return;
+                        }
+                    }
+                    personaje.src = anim.frames[frameActual];
+                }, intervalo);
+                
                 setTimeout(() => {
                     detenerAnimacion();
                     resolve();
-                }, duracionTotal);
-            }
-        });
-        
-        await new Promise(r => setTimeout(r, 100));
+                }, duracionMaxima);
+            });
+            
+            await new Promise(r => setTimeout(r, 150));
+        }
+    } catch (error) {
+        console.error('Error en combo:', error);
     }
     
     comboActivo = false;
+    detenerAnimacion();
     info.textContent = '✅ Combo completado';
-    setTimeout(() => animar('idle'), 300);
+    setTimeout(() => animar('idle'), 200);
 }
