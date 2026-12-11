@@ -5,6 +5,194 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Vr-Family-Combat - Marcos Tulio</title>
     <link rel="stylesheet" href="css/estilos.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Arial Black', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 5px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            font-size: clamp(14px, 3.5vw, 22px);
+            margin: 5px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            flex-shrink: 0;
+        }
+        
+        #escenario {
+            width: 100%;
+            max-width: 900px;
+            height: 42vh;
+            min-height: 180px;
+            max-height: 320px;
+            margin: 0 auto 5px auto;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 60%, #228B22 60%, #1a6b1a 100%);
+            border: 3px solid #ffd700;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            flex-shrink: 0;
+        }
+        
+        #personaje {
+            position: absolute;
+            bottom: 28%;
+            left: 50%;
+            transform: translateX(-50%);
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            height: 55%;
+            max-height: 260px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));
+        }
+        
+        #personaje.volteado {
+            transform: translateX(-50%) scaleX(-1);
+        }
+        
+        #info {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto 5px auto;
+            padding: 6px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 6px;
+            text-align: center;
+            font-size: clamp(10px, 2.2vw, 13px);
+            border: 2px solid #ffd700;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        /* Sistema de pestañas */
+        .pestanas {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 5px;
+            overflow-x: auto;
+            padding: 3px;
+            flex-shrink: 0;
+        }
+        
+        .pestana {
+            flex: 1;
+            min-width: 70px;
+            padding: 7px 8px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 6px 6px 0 0;
+            color: white;
+            font-size: clamp(9px, 2vw, 11px);
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            white-space: nowrap;
+            user-select: none;
+        }
+        
+        .pestana.activa {
+            background: rgba(255,215,0,0.3);
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+        
+        .pestana:hover {
+            background: rgba(255,215,0,0.2);
+        }
+        
+        /* Contenido de pestañas */
+        .contenido-pestanas {
+            flex: 1;
+            overflow-y: auto;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .grupo-pestaña {
+            display: none;
+        }
+        
+        .grupo-pestaña.activo {
+            display: block;
+        }
+        
+        .grupo {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 8px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        
+        .botones {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+        
+        @media (min-width: 500px) {
+            .botones {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .botones {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .btn {
+            padding: 10px 5px;
+            border: none;
+            border-radius: 6px;
+            font-size: clamp(10px, 2vw, 12px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: white;
+            text-align: center;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+            font-family: 'Arial Black', Arial, sans-serif;
+            user-select: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 rgba(0,0,0,0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+        }
+        
+        .btn-movimiento { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+        .btn-ataque { background: linear-gradient(135deg, #e94560, #c62828); }
+        .btn-defensa { background: linear-gradient(135deg, #2196F3, #1565C0); }
+        .btn-especial { background: linear-gradient(135deg, #FF9800, #E65100); }
+        .btn-combo { background: linear-gradient(135deg, #9C27B0, #6A1B9A); }
+        .btn-reaccion { background: linear-gradient(135deg, #607D8B, #37474F); }
+    </style>
 </head>
 <body>
     <h1>🥊 Vr-Family-Combat: Marcos Tulio</h1>
@@ -15,68 +203,85 @@
     
     <div id="info">⚡ Toca un botón para ver la acción</div>
     
-    <div id="controles">
-        <div class="grupo">
-            <div class="grupo-titulo">⚡ Combos Automáticos</div>
-            <div class="botones">
-                <button class="btn btn-combo" onclick="ejecutarCombo('basico')">🥊 Combo Básico</button>
-                <button class="btn btn-combo" onclick="ejecutarCombo('aereo')">🦅 Combo Aéreo</button>
-                <button class="btn btn-combo" onclick="ejecutarCombo('poder')">🔥 Combo Poder</button>
-                <button class="btn btn-combo" onclick="ejecutarCombo('defensivo')">🛡️ Combo Defensivo</button>
+    <!-- Pestañas de navegación -->
+    <div class="pestanas">
+        <div class="pestana activa" onclick="cambiarPestana('combos', this)">⚡ Combos</div>
+        <div class="pestana" onclick="cambiarPestana('movimientos', this)">🏃 Mov</div>
+        <div class="pestana" onclick="cambiarPestana('ataques', this)">👊 Ataq</div>
+        <div class="pestana" onclick="cambiarPestana('defensa', this)">🛡️ Def</div>
+        <div class="pestana" onclick="cambiarPestana('especial', this)">🔥 Esp</div>
+        <div class="pestana" onclick="cambiarPestana('reacciones', this)">💥 Reac</div>
+    </div>
+    
+    <!-- Contenido de pestañas -->
+    <div class="contenido-pestanas">
+        <div id="pestaña-combos" class="grupo-pestaña activo">
+            <div class="grupo">
+                <div class="botones">
+                    <button class="btn btn-combo" onclick="ejecutarCombo('basico')">🥊 Básico</button>
+                    <button class="btn btn-combo" onclick="ejecutarCombo('aereo')">🦅 Aéreo</button>
+                    <button class="btn btn-combo" onclick="ejecutarCombo('poder')">🔥 Poder</button>
+                    <button class="btn btn-combo" onclick="ejecutarCombo('defensivo')">🛡️ Defensivo</button>
+                </div>
             </div>
         </div>
         
-        <div class="grupo">
-            <div class="grupo-titulo">🏃 Movimientos</div>
-            <div class="botones">
-                <button class="btn btn-movimiento" onclick="animar('idle')">Reposo</button>
-                <button class="btn btn-movimiento" onclick="animar('walk')">Caminar</button>
-                <button class="btn btn-movimiento" onclick="animar('jump')">Saltar</button>
-                <button class="btn btn-movimiento" onclick="animar('crouch')">Agacharse</button>
-                <button class="btn btn-movimiento" onclick="animar('backflip')">Salto Mortal</button>
-                <button class="btn btn-movimiento" onclick="animar('flip')">Voltereta</button>
+        <div id="pestaña-movimientos" class="grupo-pestaña">
+            <div class="grupo">
+                <div class="botones">
+                    <button class="btn btn-movimiento" onclick="animar('idle')">Reposo</button>
+                    <button class="btn btn-movimiento" onclick="animar('walk')">Caminar</button>
+                    <button class="btn btn-movimiento" onclick="animar('jump')">Saltar</button>
+                    <button class="btn btn-movimiento" onclick="animar('crouch')">Agacharse</button>
+                    <button class="btn btn-movimiento" onclick="animar('backflip')">Salto Mortal</button>
+                    <button class="btn btn-movimiento" onclick="animar('flip')">Voltereta</button>
+                </div>
             </div>
         </div>
         
-        <div class="grupo">
-            <div class="grupo-titulo">👊 Ataques</div>
-            <div class="botones">
-                <button class="btn btn-ataque" onclick="animar('punch')">Puño Derecho</button>
-                <button class="btn btn-ataque" onclick="animar('punch_left')">Puño Izquierdo</button>
-                <button class="btn btn-ataque" onclick="animar('kick')">Patada Derecha</button>
-                <button class="btn btn-ataque" onclick="animar('kick_left')">Patada Izquierda</button>
-                <button class="btn btn-ataque" onclick="animar('lowkick')">Patada Baja</button>
-                <button class="btn btn-ataque" onclick="animar('sweep')">Barrida</button>
-                <button class="btn btn-ataque" onclick="animar('crouch_punch')">Golpe Agachado</button>
-                <button class="btn btn-ataque" onclick="animar('flying_kick')">Patada Voladora</button>
-                <button class="btn btn-ataque" onclick="animar('spinning_kick')">Patada Reversa</button>
-                <button class="btn btn-ataque" onclick="animar('jump_punch_left')">Golpe Aéreo Izq</button>
-                <button class="btn btn-ataque" onclick="animar('jump_punch_right')">Golpe Aéreo Der</button>
-                <button class="btn btn-ataque" onclick="animar('uppercut')">Uppercut</button>
+        <div id="pestaña-ataques" class="grupo-pestaña">
+            <div class="grupo">
+                <div class="botones">
+                    <button class="btn btn-ataque" onclick="animar('punch')">Puño Der</button>
+                    <button class="btn btn-ataque" onclick="animar('punch_left')">Puño Izq</button>
+                    <button class="btn btn-ataque" onclick="animar('kick')">Patada Der</button>
+                    <button class="btn btn-ataque" onclick="animar('kick_left')">Patada Izq</button>
+                    <button class="btn btn-ataque" onclick="animar('lowkick')">Patada Baja</button>
+                    <button class="btn btn-ataque" onclick="animar('sweep')">Barrida</button>
+                    <button class="btn btn-ataque" onclick="animar('crouch_punch')">Golpe Agach</button>
+                    <button class="btn btn-ataque" onclick="animar('flying_kick')">Pat Voladora</button>
+                    <button class="btn btn-ataque" onclick="animar('spinning_kick')">Pat Reversa</button>
+                    <button class="btn btn-ataque" onclick="animar('jump_punch_left')">Aéreo Izq</button>
+                    <button class="btn btn-ataque" onclick="animar('jump_punch_right')">Aéreo Der</button>
+                    <button class="btn btn-ataque" onclick="animar('uppercut')">Uppercut</button>
+                </div>
             </div>
         </div>
         
-        <div class="grupo">
-            <div class="grupo-titulo">🛡️ Defensa</div>
-            <div class="botones">
-                <button class="btn btn-defensa" onclick="animar('low_defense')">Defensa Baja</button>
-                <button class="btn btn-defensa" onclick="animar('high_defense')">Defensa Alta</button>
+        <div id="pestaña-defensa" class="grupo-pestaña">
+            <div class="grupo">
+                <div class="botones">
+                    <button class="btn btn-defensa" onclick="animar('low_defense')">Defensa Baja</button>
+                    <button class="btn btn-defensa" onclick="animar('high_defense')">Defensa Alta</button>
+                </div>
             </div>
         </div>
         
-        <div class="grupo">
-            <div class="grupo-titulo">🔥 Especial</div>
-            <div class="botones">
-                <button class="btn btn-especial" onclick="animar('special')">Pelota de Béisbol</button>
+        <div id="pestaña-especial" class="grupo-pestaña">
+            <div class="grupo">
+                <div class="botones">
+                    <button class="btn btn-especial" onclick="animar('special')">Pelota de Béisbol</button>
+                </div>
             </div>
         </div>
         
-        <div class="grupo">
-            <div class="grupo-titulo">💥 Reacciones</div>
-            <div class="botones">
-                <button class="btn btn-reaccion" onclick="animar('hit')">Recibir Golpe</button>
-                <button class="btn btn-reaccion" onclick="animar('defeat')">Derrota</button>
-                <button class="btn btn-reaccion" onclick="animar('victory')">Victoria</button>
+        <div id="pestaña-reacciones" class="grupo-pestaña">
+            <div class="grupo">
+                <div class="botones">
+                    <button class="btn btn-reaccion" onclick="animar('hit')">Recibir Golpe</button>
+                    <button class="btn btn-reaccion" onclick="animar('defeat')">Derrota</button>
+                    <button class="btn btn-reaccion" onclick="animar('victory')">Victoria</button>
+                </div>
             </div>
         </div>
     </div>
@@ -85,5 +290,13 @@
     <script src="js/combos.js"></script>
     <script src="js/controlador.js"></script>
     <script src="js/inicializar.js"></script>
+    <script>
+        function cambiarPestana(nombre, elemento) {
+            document.querySelectorAll('.pestana').forEach(p => p.classList.remove('activa'));
+            document.querySelectorAll('.grupo-pestaña').forEach(g => g.classList.remove('activo'));
+            elemento.classList.add('activa');
+            document.getElementById('pestaña-' + nombre).classList.add('activo');
+        }
+    </script>
 </body>
 </html>
