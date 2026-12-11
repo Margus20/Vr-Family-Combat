@@ -3,6 +3,7 @@ let frameActual = 0;
 let intervaloAnimacion = null;
 let comboActivo = false;
 let posicionActual = 50;
+let orientacion = 1; // 1 = mirando derecha, -1 = mirando izquierda
 
 function detenerAnimacion() {
     if (intervaloAnimacion) {
@@ -12,7 +13,11 @@ function detenerAnimacion() {
 }
 
 function aplicarVolteo(nombre) {
-    if (animacionesIzquierda.includes(nombre)) {
+    const esIzquierda = animacionesIzquierda.includes(nombre);
+    // Sprites de ataque miran derecha; sprites de idle miran izquierda.
+    // Decidimos voltear según la orientación actual del personaje.
+    const debeVoltear = (orientacion === 1 && esIzquierda) || (orientacion === -1 && !esIzquierda);
+    if (debeVoltear) {
         personaje.classList.add('volteado');
     } else {
         personaje.classList.remove('volteado');
@@ -25,12 +30,32 @@ function aplicarDesplazamiento(anim, progreso) {
     const desplazamientoTotal = anim.desplazamiento || 0;
     const elevacionTotal = anim.elevacion || 0;
     
-    const desplazamientoActual = desplazamientoTotal * progreso;
+    // El desplazamiento se traduce a pantalla según la orientación
+    const desplazamientoActual = desplazamientoTotal * progreso * orientacion;
     const curvaElevacion = 4 * progreso * (1 - progreso);
     const elevacionActual = elevacionTotal * curvaElevacion;
     
     personaje.style.left = `calc(${posicionActual}% + ${desplazamientoActual}px)`;
-    personaje.style.bottom = `calc(28% + ${elevacionActual}px)`;
+    personaje.style.bottom = `calc(20% + ${elevacionActual}px)`;
+}
+
+function actualizarEtiquetas() {
+    const atras = document.getElementById('etq-atras');
+    const adel = document.getElementById('etq-adelante');
+    if (orientacion === 1) {
+        atras.style.left = '5%'; atras.style.right = 'auto'; atras.textContent = '← ATRÁS';
+        adel.style.right = '5%'; adel.style.left = 'auto'; adel.textContent = 'ADELANTE →';
+    } else {
+        atras.style.right = '5%'; atras.style.left = 'auto'; atras.textContent = 'ATRÁS →';
+        adel.style.left = '5%'; adel.style.right = 'auto'; adel.textContent = '← ADELANTE';
+    }
+}
+
+function girar() {
+    orientacion = orientacion === 1 ? -1 : 1;
+    if (animacionActual) aplicarVolteo(animacionActual);
+    actualizarEtiquetas();
+    info.textContent = '🔄 ' + (orientacion === 1 ? 'Mirando a la DERECHA' : 'Mirando a la IZQUIERDA');
 }
 
 function animar(nombre) {
@@ -79,11 +104,11 @@ function animar(nombre) {
                 
                 // Mantener la posición final si hubo desplazamiento
                 if (anim.desplazamiento) {
-                    const desplazamientoEnPorcentaje = (anim.desplazamiento / 10);
+                    const desplazamientoEnPorcentaje = (anim.desplazamiento / 10) * orientacion;
                     posicionActual += desplazamientoEnPorcentaje;
                     posicionActual = Math.max(10, Math.min(90, posicionActual));
                     personaje.style.left = `${posicionActual}%`;
-                    personaje.style.bottom = '28%';
+                    personaje.style.bottom = '20%';
                 }
                 
                 // Volver al idle después de 500ms
@@ -172,7 +197,7 @@ async function ejecutarCombo(nombreCombo) {
     detenerAnimacion();
     posicionActual = 50;
     personaje.style.left = '50%';
-    personaje.style.bottom = '28%';
+    personaje.style.bottom = '20%';
     info.textContent = '✅ Combo completado';
     setTimeout(() => animar('idle'), 200);
 }
