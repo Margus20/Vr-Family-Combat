@@ -2,132 +2,217 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prueba de Animaciones - Marcos Tulio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vr-Family-Combat - Marcos Tulio</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
         body {
-            font-family: Arial, sans-serif;
-            background: #1a1a2e;
+            font-family: 'Arial Black', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
             color: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
             min-height: 100vh;
-            padding: 20px;
+            overflow-x: hidden;
+            padding: 10px;
         }
         h1 {
-            margin-bottom: 20px;
+            text-align: center;
             color: #ffd700;
+            font-size: clamp(18px, 4vw, 28px);
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
         }
         #escenario {
             width: 100%;
-            max-width: 800px;
-            height: 500px;
-            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 70%, #228B22 70%, #228B22 100%);
+            max-width: 900px;
+            height: 60vh;
+            min-height: 300px;
+            max-height: 500px;
+            margin: 0 auto 15px auto;
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 65%, #228B22 65%, #1a6b1a 100%);
             border: 4px solid #ffd700;
-            border-radius: 10px;
+            border-radius: 12px;
             position: relative;
             overflow: hidden;
-            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        #escenario::before {
+            content: '';
+            position: absolute;
+            bottom: 35%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(0,0,0,0.2);
         }
         #personaje {
             position: absolute;
-            bottom: 30%;
+            bottom: 35%;
             left: 50%;
             transform: translateX(-50%);
             image-rendering: pixelated;
             image-rendering: crisp-edges;
-            max-height: 350px;
+            height: 55%;
+            max-height: 320px;
             transition: left 0.3s ease;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));
         }
         #controles {
+            max-width: 900px;
+            margin: 0 auto;
             display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-            max-width: 800px;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .grupo {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 10px;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        .grupo-titulo {
+            text-align: center;
+            color: #ffd700;
+            font-size: clamp(14px, 3vw, 18px);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .botones {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        @media (min-width: 600px) {
+            .botones {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (min-width: 900px) {
+            .botones {
+                grid-template-columns: repeat(4, 1fr);
+            }
         }
         .btn {
-            padding: 12px 20px;
-            background: #e94560;
-            color: white;
+            padding: 12px 8px;
             border: none;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: clamp(11px, 2.5vw, 14px);
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            font-family: 'Arial Black', Arial, sans-serif;
         }
         .btn:hover {
-            background: #ff6b6b;
-            transform: scale(1.05);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 rgba(0,0,0,0.3);
         }
         .btn:active {
-            transform: scale(0.95);
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.3);
         }
-        .btn-movimiento { background: #4CAF50; }
-        .btn-ataque { background: #e94560; }
-        .btn-defensa { background: #2196F3; }
-        .btn-especial { background: #FF9800; }
+        .btn-movimiento { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+        .btn-ataque { background: linear-gradient(135deg, #e94560, #c62828); }
+        .btn-defensa { background: linear-gradient(135deg, #2196F3, #1565C0); }
+        .btn-especial { background: linear-gradient(135deg, #FF9800, #E65100); }
+        .btn-combo { background: linear-gradient(135deg, #9C27B0, #6A1B9A); }
         #info {
-            margin-top: 15px;
-            padding: 10px;
-            background: rgba(0,0,0,0.5);
+            max-width: 900px;
+            margin: 15px auto;
+            padding: 12px;
+            background: rgba(0,0,0,0.6);
             border-radius: 8px;
             text-align: center;
-            min-height: 40px;
+            font-size: clamp(12px, 2.5vw, 16px);
+            border: 2px solid #ffd700;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     </style>
 </head>
 <body>
-    <h1>🥊 Prueba de Animaciones - Marcos Tulio</h1>
+    <h1>🥊 Vr-Family-Combat: Marcos Tulio</h1>
     
     <div id="escenario">
         <img id="personaje" src="img/marcos_tulio/marcos_tulio_idle_01.png" alt="Marcos Tulio">
     </div>
     
-    <div id="controles">
-        <h3 style="width:100%; text-align:center; color:#ffd700;">Movimientos</h3>
-        <button class="btn btn-movimiento" onclick="animar('idle')">Idle (Reposo)</button>
-        <button class="btn btn-movimiento" onclick="animar('walk')">Caminar</button>
-        <button class="btn btn-movimiento" onclick="animar('jump')">Saltar</button>
-        <button class="btn btn-movimiento" onclick="animar('crouch')">Agacharse</button>
-        <button class="btn btn-movimiento" onclick="animar('backflip')">Salto Mortal</button>
-        <button class="btn btn-movimiento" onclick="animar('flip')">Voltereta</button>
-        
-        <h3 style="width:100%; text-align:center; color:#ffd700;">Ataques</h3>
-        <button class="btn btn-ataque" onclick="animar('punch')">Puño Derecho</button>
-        <button class="btn btn-ataque" onclick="animar('punch_left')">Puño Izquierdo</button>
-        <button class="btn btn-ataque" onclick="animar('kick')">Patada Derecha</button>
-        <button class="btn btn-ataque" onclick="animar('kick_left')">Patada Izquierda</button>
-        <button class="btn btn-ataque" onclick="animar('lowkick')">Patada Baja</button>
-        <button class="btn btn-ataque" onclick="animar('sweep')">Barrida</button>
-        <button class="btn btn-ataque" onclick="animar('crouch_punch')">Golpe Agachado</button>
-        <button class="btn btn-ataque" onclick="animar('flying_kick')">Patada Voladora</button>
-        <button class="btn btn-ataque" onclick="animar('spinning_kick')">Patada de Reversa</button>
-        <button class="btn btn-ataque" onclick="animar('jump_punch_left')">Golpe Aéreo Izq</button>
-        <button class="btn btn-ataque" onclick="animar('jump_punch_right')">Golpe Aéreo Der</button>
-        <button class="btn btn-ataque" onclick="animar('uppercut')">Uppercut</button>
-        
-        <h3 style="width:100%; text-align:center; color:#ffd700;">Defensa</h3>
-        <button class="btn btn-defensa" onclick="animar('low_defense')">Defensa Baja</button>
-        <button class="btn btn-defensa" onclick="animar('high_defense')">Defensa Alta</button>
-        
-        <h3 style="width:100%; text-align:center; color:#ffd700;">Especial</h3>
-        <button class="btn btn-especial" onclick="animar('special')">🔥 Pelota de Béisbol</button>
-        
-        <h3 style="width:100%; text-align:center; color:#ffd700;">Reacciones</h3>
-        <button class="btn" onclick="animar('hit')">Recibir Golpe</button>
-        <button class="btn" onclick="animar('defeat')">Derrota</button>
-        <button class="btn" onclick="animar('victory')">Victoria</button>
-    </div>
+    <div id="info">⚡ Toca un botón para ver la acción</div>
     
-    <div id="info">Haz clic en un botón para ver la animación</div>
+    <div id="controles">
+        <div class="grupo">
+            <div class="grupo-titulo">⚡ Combos Automáticos</div>
+            <div class="botones">
+                <button class="btn btn-combo" onclick="ejecutarCombo('basico')">🥊 Combo Básico</button>
+                <button class="btn btn-combo" onclick="ejecutarCombo('aereo')">🦅 Combo Aéreo</button>
+                <button class="btn btn-combo" onclick="ejecutarCombo('poder')">🔥 Combo Poder</button>
+                <button class="btn btn-combo" onclick="ejecutarCombo('defensivo')">🛡️ Combo Defensivo</button>
+            </div>
+        </div>
+        
+        <div class="grupo">
+            <div class="grupo-titulo">🏃 Movimientos</div>
+            <div class="botones">
+                <button class="btn btn-movimiento" onclick="animar('idle')">Reposo</button>
+                <button class="btn btn-movimiento" onclick="animar('walk')">Caminar</button>
+                <button class="btn btn-movimiento" onclick="animar('jump')">Saltar</button>
+                <button class="btn btn-movimiento" onclick="animar('crouch')">Agacharse</button>
+                <button class="btn btn-movimiento" onclick="animar('backflip')">Salto Mortal</button>
+                <button class="btn btn-movimiento" onclick="animar('flip')">Voltereta</button>
+            </div>
+        </div>
+        
+        <div class="grupo">
+            <div class="grupo-titulo">👊 Ataques</div>
+            <div class="botones">
+                <button class="btn btn-ataque" onclick="animar('punch')">Puño Derecho</button>
+                <button class="btn btn-ataque" onclick="animar('punch_left')">Puño Izquierdo</button>
+                <button class="btn btn-ataque" onclick="animar('kick')">Patada Derecha</button>
+                <button class="btn btn-ataque" onclick="animar('kick_left')">Patada Izquierda</button>
+                <button class="btn btn-ataque" onclick="animar('lowkick')">Patada Baja</button>
+                <button class="btn btn-ataque" onclick="animar('sweep')">Barrida</button>
+                <button class="btn btn-ataque" onclick="animar('crouch_punch')">Golpe Agachado</button>
+                <button class="btn btn-ataque" onclick="animar('flying_kick')">Patada Voladora</button>
+                <button class="btn btn-ataque" onclick="animar('spinning_kick')">Patada Reversa</button>
+                <button class="btn btn-ataque" onclick="animar('jump_punch_left')">Golpe Aéreo Izq</button>
+                <button class="btn btn-ataque" onclick="animar('jump_punch_right')">Golpe Aéreo Der</button>
+                <button class="btn btn-ataque" onclick="animar('uppercut')">Uppercut</button>
+            </div>
+        </div>
+        
+        <div class="grupo">
+            <div class="grupo-titulo">🛡️ Defensa</div>
+            <div class="botones">
+                <button class="btn btn-defensa" onclick="animar('low_defense')">Defensa Baja</button>
+                <button class="btn btn-defensa" onclick="animar('high_defense')">Defensa Alta</button>
+            </div>
+        </div>
+        
+        <div class="grupo">
+            <div class="grupo-titulo">🔥 Especial</div>
+            <div class="botones">
+                <button class="btn btn-especial" onclick="animar('special')">Pelota de Béisbol</button>
+            </div>
+        </div>
+        
+        <div class="grupo">
+            <div class="grupo-titulo">💥 Reacciones</div>
+            <div class="botones">
+                <button class="btn" onclick="animar('hit')">Recibir Golpe</button>
+                <button class="btn" onclick="animar('defeat')">Derrota</button>
+                <button class="btn" onclick="animar('victory')">Victoria</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         let animacionActual = null;
@@ -135,8 +220,8 @@
         let intervaloAnimacion = null;
         let personaje = document.getElementById('personaje');
         let info = document.getElementById('info');
+        let comboActivo = false;
 
-        // Configuración de todas las animaciones
         const animaciones = {
             idle: {
                 frames: [
@@ -145,7 +230,7 @@
                     'img/marcos_tulio/marcos_tulio_idle_03.png',
                     'img/marcos_tulio/marcos_tulio_idle_04.png'
                 ],
-                fps: 8,
+                fps: 6,
                 loop: true
             },
             walk: {
@@ -329,30 +414,39 @@
             }
         };
 
-        function animar(nombre) {
-            // Detener animación anterior
+        const combos = {
+            basico: ['idle', 'punch', 'kick', 'idle'],
+            aereo: ['jump', 'jump_punch_right', 'idle'],
+            poder: ['crouch', 'uppercut', 'special', 'victory'],
+            defensivo: ['high_defense', 'punch', 'kick', 'idle']
+        };
+
+        function detenerAnimacion() {
             if (intervaloAnimacion) {
                 clearInterval(intervaloAnimacion);
                 intervaloAnimacion = null;
             }
+        }
+
+        function animar(nombre) {
+            if (comboActivo) return;
+            
+            detenerAnimacion();
 
             const anim = animaciones[nombre];
             if (!anim) {
-                info.textContent = 'Animación no encontrada: ' + nombre;
+                info.textContent = '❌ Animación no encontrada: ' + nombre;
                 return;
             }
 
             frameActual = 0;
             animacionActual = nombre;
-            info.textContent = '▶ ' + nombre.toUpperCase() + ' (' + anim.frames.length + ' frames, ' + anim.fps + ' FPS)';
+            info.textContent = '▶ ' + nombre.toUpperCase();
 
-            // Mostrar primer frame inmediatamente
             personaje.src = anim.frames[0];
 
-            // Calcular intervalo en milisegundos
             const intervalo = 1000 / anim.fps;
 
-            // Iniciar animación
             intervaloAnimacion = setInterval(() => {
                 frameActual++;
                 
@@ -360,9 +454,11 @@
                     if (anim.loop) {
                         frameActual = 0;
                     } else {
-                        clearInterval(intervaloAnimacion);
-                        intervaloAnimacion = null;
+                        detenerAnimacion();
                         info.textContent = '✓ ' + nombre.toUpperCase() + ' completada';
+                        if (!comboActivo) {
+                            setTimeout(() => animar('idle'), 500);
+                        }
                         return;
                     }
                 }
@@ -371,8 +467,57 @@
             }, intervalo);
         }
 
-        // Iniciar con idle
-        animar('idle');
-    </script>
-</body>
-</html>
+        async function ejecutarCombo(nombreCombo) {
+            if (comboActivo) return;
+            
+            const secuencia = combos[nombreCombo];
+            if (!secuencia) return;
+            
+            comboActivo = true;
+            info.textContent = '🔥 COMBO: ' + nombreCombo.toUpperCase();
+            
+            for (let i = 0; i < secuencia.length; i++) {
+                await new Promise((resolve) => {
+                    const anim = animaciones[secuencia[i]];
+                    if (!anim) {
+                        resolve();
+                        return;
+                    }
+                    
+                    frameActual = 0;
+                    personaje.src = anim.frames[0];
+                    
+                    const duracionTotal = (anim.frames.length * 1000) / anim.fps;
+                    const intervalo = 1000 / anim.fps;
+                    
+                    intervaloAnimacion = setInterval(() => {
+                        frameActual++;
+                        if (frameActual >= anim.frames.length) {
+                            if (anim.loop && i < secuencia.length - 2) {
+                                frameActual = 0;
+                            } else {
+                                detenerAnimacion();
+                                resolve();
+                                return;
+                            }
+                        }
+                        personaje.src = anim.frames[frameActual];
+                    }, intervalo);
+                    
+                    if (anim.loop) {
+                        setTimeout(() => {
+                            detenerAnimacion();
+                            resolve();
+                        }, duracionTotal);
+                    }
+                });
+                
+                await new Promise(r => setTimeout(r, 100));
+            }
+            
+            comboActivo = false;
+            info.textContent = '✅ Combo completado';
+            setTimeout(() => animar('idle'), 300);
+        }
+
+        // Iniciar 
