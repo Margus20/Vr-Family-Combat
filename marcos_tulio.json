@@ -1,0 +1,269 @@
+{
+  "name": "Marcos Tulio",
+  "description": "Personaje principal - Padre luchador",
+  "animations": {
+    "idle": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_idle_01.png",
+        "img/marcos_tulio/marcos_tulio_idle_02.png",
+        "img/marcos_tulio/marcos_tulio_idle_03.png",
+        "img/marcos_tulio/marcos_tulio_idle_04.png"
+      ],
+      "fps": 8,
+      "loop": true,
+      "type": "neutral"
+    },
+    "walk": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_walk_01.png",
+        "img/marcos_tulio/marcos_tulio_walk_02.png",
+        "img/marcos_tulio/marcos_tulio_walk_03.png",
+        "img/marcos_tulio/marcos_tulio_walk_04.png",
+        "img/marcos_tulio/marcos_tulio_walk_05.png",
+        "img/marcos_tulio/marcos_tulio_walk_06.png"
+      ],
+      "fps": 10,
+      "loop": true,
+      "type": "movement"
+    },
+    "jump": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_jump_01.png",
+        "img/marcos_tulio/marcos_tulio_jump_02.png",
+        "img/marcos_tulio/marcos_tulio_jump_03.png"
+      ],
+      "fps": 12,
+      "loop": false,
+      "type": "movement"
+    },
+    "crouch": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_crouch_01.png",
+        "img/marcos_tulio/marcos_tulio_crouch_02.png"
+      ],
+      "fps": 8,
+      "loop": true,
+      "type": "movement"
+    },
+    "punch": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_punch_01.png",
+        "img/marcos_tulio/marcos_tulio_punch_02.png",
+        "img/marcos_tulio/marcos_tulio_punch_03.png",
+        "img/marcos_tulio/marcos_tulio_punch_04.png",
+        "img/marcos_tulio/marcos_tulio_punch_05.png",
+        "img/marcos_tulio/marcos_tulio_punch_06.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "attack",
+      "damage": 10,
+      "range": 60
+    },
+    "punch_left": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_punch_left_01.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "attack",
+      "damage": 10,
+      "range": 60
+    },
+    "kick": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_kick_01.png",
+        "img/marcos_tulio/marcos_tulio_kick_02.png",
+        "img/marcos_tulio/marcos_tulio_kick_03.png",
+        "img/marcos_tulio/marcos_tulio_kick_04.png",
+        "img/marcos_tulio/marcos_tulio_kick_05.png",
+        "img/marcos_tulio/marcos_tulio_kick_06.png"
+      ],
+      "fps": 12,
+      "loop": false,
+      "type": "attack",
+      "damage": 15,
+      "range": 80
+    },
+    "kick_left": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_kick_left_01.png",
+        "img/marcos_tulio/marcos_tulio_kick_left_02.png"
+      ],
+      "fps": 12,
+      "loop": false,
+      "type": "attack",
+      "damage": 15,
+      "range": 80
+    },
+    "lowkick": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_lowkick_01.png"
+      ],
+      "fps": 12,
+      "loop": false,
+      "type": "attack",
+      "damage": 8,
+      "range": 70
+    },
+    "sweep": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_sweep_01.png"
+      ],
+      "fps": 10,
+      "loop": false,
+      "type": "attack",
+      "damage": 12,
+      "range": 90
+    },
+    "crouch_punch": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_crouch_punch_01.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "attack",
+      "damage": 8,
+      "range": 50
+    },
+    "flying_kick": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_flying_kick_01.png"
+      ],
+      "fps": 12,
+      "loop": false,
+      "type": "attack",
+      "damage": 20,
+      "range": 100
+    },
+    "spinning_kick": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_spinning_kick_01.png"
+      ],
+      "fps": 12,
+      "loop": false,
+      "type": "attack",
+      "damage": 25,
+      "range": 110
+    },
+    "jump_punch_left": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_jump_punch_left_01.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "attack",
+      "damage": 12,
+      "range": 70
+    },
+    "jump_punch_right": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_jump_punch_right_01.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "attack",
+      "damage": 12,
+      "range": 70
+    },
+    "uppercut": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_uppercut_01.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "attack",
+      "damage": 18,
+      "range": 60
+    },
+    "special": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_special_01.png",
+        "img/marcos_tulio/marcos_tulio_special_02.png",
+        "img/marcos_tulio/marcos_tulio_special_03.png"
+      ],
+      "fps": 10,
+      "loop": false,
+      "type": "special",
+      "damage": 35,
+      "range": 200
+    },
+    "backflip": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_backflip_01.png",
+        "img/marcos_tulio/marcos_tulio_backflip_02.png",
+        "img/marcos_tulio/marcos_tulio_backflip_03.png",
+        "img/marcos_tulio/marcos_tulio_backflip_04.png",
+        "img/marcos_tulio/marcos_tulio_backflip_05.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "movement"
+    },
+    "flip": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_flip_01.png",
+        "img/marcos_tulio/marcos_tulio_flip_02.png",
+        "img/marcos_tulio/marcos_tulio_flip_03.png",
+        "img/marcos_tulio/marcos_tulio_flip_04.png",
+        "img/marcos_tulio/marcos_tulio_flip_05.png"
+      ],
+      "fps": 15,
+      "loop": false,
+      "type": "movement"
+    },
+    "low_defense": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_low_defense_01.png"
+      ],
+      "fps": 8,
+      "loop": true,
+      "type": "defense",
+      "blockDamage": 0.3
+    },
+    "high_defense": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_high_defense_01.png"
+      ],
+      "fps": 8,
+      "loop": true,
+      "type": "defense",
+      "blockDamage": 0.2
+    },
+    "hit": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_hit_01.png",
+        "img/marcos_tulio/marcos_tulio_hit_02.png",
+        "img/marcos_tulio/marcos_tulio_hit_03.png",
+        "img/marcos_tulio/marcos_tulio_hit_04.png"
+      ],
+      "fps": 10,
+      "loop": false,
+      "type": "reaction"
+    },
+    "defeat": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_defeat_01.png",
+        "img/marcos_tulio/marcos_tulio_defeat_02.png",
+        "img/marcos_tulio/marcos_tulio_defeat_03.png",
+        "img/marcos_tulio/marcos_tulio_defeat_04.png",
+        "img/marcos_tulio/marcos_tulio_defeat_05.png",
+        "img/marcos_tulio/marcos_tulio_defeat_06.png"
+      ],
+      "fps": 8,
+      "loop": false,
+      "type": "reaction"
+    },
+    "victory": {
+      "frames": [
+        "img/marcos_tulio/marcos_tulio_victory_01.png",
+        "img/marcos_tulio/marcos_tulio_victory_02.png",
+        "img/marcos_tulio/marcos_tulio_victory_03.png",
+        "img/marcos_tulio/marcos_tulio_victory_04.png"
+      ],
+      "fps": 8,
+      "loop": false,
+      "type": "reaction"
+    }
+  }
+}
