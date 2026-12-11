@@ -36,7 +36,7 @@ function aplicarDesplazamiento(anim, progreso) {
     const elevacionActual = elevacionTotal * curvaElevacion;
     
     personaje.style.left = `calc(${posicionActual}% + ${desplazamientoActual}px)`;
-    personaje.style.bottom = `calc(20% + ${elevacionActual}px)`;
+    personaje.style.bottom = `calc(6% + ${elevacionActual}px)`;
 }
 
 function actualizarEtiquetas() {
@@ -108,7 +108,7 @@ function animar(nombre) {
                     posicionActual += desplazamientoEnPorcentaje;
                     posicionActual = Math.max(10, Math.min(90, posicionActual));
                     personaje.style.left = `${posicionActual}%`;
-                    personaje.style.bottom = '20%';
+                    personaje.style.bottom = '6%';
                 }
                 
                 // Volver al idle después de 500ms
@@ -197,7 +197,7 @@ async function ejecutarCombo(nombreCombo) {
     detenerAnimacion();
     posicionActual = 50;
     personaje.style.left = '50%';
-    personaje.style.bottom = '20%';
+    personaje.style.bottom = '6%';
     info.textContent = '✅ Combo completado';
     setTimeout(() => animar('idle'), 200);
 }
