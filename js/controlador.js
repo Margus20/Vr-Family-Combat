@@ -4,10 +4,11 @@ let intervaloAnimacion = null;
 let posicionActual = 50;
 let orientacion = 1; // 1 = mirando derecha, -1 = mirando izquierda
 const SUELO = 11;    // debe coincidir con el bottom del #personaje en el CSS
-const UMBRAL = 400;  // ms para detectar pulsación larga
+const UMBRAL = 700;  // ms para detectar pulsación larga (subido para Voice Access)
 let bucleActivo = null; // nombre de la animación en bucle, o null
 let tInicio = 0;
 let tmBucle = null;
+let ultimoClick = 0; // protección contra eventos duplicados de Voice Access
 
 function detenerAnimacion() {
     if (intervaloAnimacion) {
@@ -126,7 +127,9 @@ function construirBotones() {
         if (b.dual) {
             const down = (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 tInicio = Date.now();
+                clearTimeout(tmBucle);
                 tmBucle = setTimeout(() => {
                     // mantener: si ya está en bucle este, lo saca; si no, lo mete
                     if (bucleActivo === b.anim) detenerBucle();
@@ -135,6 +138,7 @@ function construirBotones() {
             };
             const up = (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 clearTimeout(tmBucle);
                 const dur = Date.now() - tInicio;
                 if (dur < UMBRAL) {
@@ -149,8 +153,20 @@ function construirBotones() {
             };
             btn.addEventListener('touchstart', down, { passive: false });
             btn.addEventListener('touchend', up, { passive: false });
-            btn.addEventListener('mousedown', down);
-            btn.addEventListener('mouseup', up);
+            btn.addEventListener('mousedown', (e) => {
+                // Si hubo un click por voz hace menos de 100ms, ignorar duplicado
+                if (Date.now() - ultimoClick < 100) return;
+                down(e);
+            });
+            btn.addEventListener('mouseup', (e) => {
+                if (Date.now() - ultimoClick < 100) return;
+                up(e);
+            });
+            btn.addEventListener('click', (e) => {
+                // Marca el momento del click para filtrar el duplicado de Voice Access
+                ultimoClick = Date.now();
+                e.preventDefault();
+            });
             btn.addEventListener('mouseleave', () => clearTimeout(tmBucle));
         } else {
             btn.onclick = () => {
