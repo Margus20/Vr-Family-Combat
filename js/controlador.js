@@ -4,10 +4,10 @@ let intervaloAnimacion = null;
 let posicionActual = 50;
 let orientacion = 1; // 1 = mirando derecha, -1 = mirando izquierda
 const SUELO = 11;    // debe coincidir con el bottom del #personaje en el CSS
-const UMBRAL_PULSACION_LARGA = 400; // ms para activar bucle
+const UMBRAL = 400;  // ms para detectar pulsación larga
 let bucleActivo = null; // nombre de la animación en bucle, o null
-let tiempoPresionado = 0;
-let timeoutBucle = null;
+let tInicio = 0;
+let tmBucle = null;
 
 function detenerAnimacion() {
     if (intervaloAnimacion) {
@@ -17,31 +17,28 @@ function detenerAnimacion() {
 }
 
 function aplicarVolteo(nombre) {
-    const esIzquierda = animacionesIzquierda.includes(nombre);
-    const debeVoltear = (orientacion === 1 && esIzquierda) || (orientacion === -1 && !esIzquierda);
-    personaje.classList.toggle('volteado', debeVoltear);
+    const esIzq = animacionesIzquierda.includes(nombre);
+    const debe = (orientacion === 1 && esIzq) || (orientacion === -1 && !esIzq);
+    personaje.classList.toggle('volteado', debe);
 }
 
-function aplicarDesplazamiento(anim, progreso) {
+function aplicarDesplazamiento(anim, p) {
     if (!anim.desplazamiento && !anim.elevacion) return;
-    const dTotal = anim.desplazamiento || 0;
-    const eTotal = anim.elevacion || 0;
-    const dActual = dTotal * progreso * orientacion;
-    const curva = 4 * progreso * (1 - progreso);
-    const eActual = eTotal * curva;
-    personaje.style.left = `calc(${posicionActual}% + ${dActual}px)`;
-    personaje.style.bottom = `calc(${SUELO}% + ${eActual}px)`;
+    const d = (anim.desplazamiento || 0) * p * orientacion;
+    const e = (anim.elevacion || 0) * 4 * p * (1 - p);
+    personaje.style.left = `calc(${posicionActual}% + ${d}px)`;
+    personaje.style.bottom = `calc(${SUELO}% + ${e}px)`;
 }
 
 function actualizarEtiquetas() {
-    const atras = document.getElementById('etq-atras');
-    const adel = document.getElementById('etq-adelante');
+    const a = document.getElementById('etq-atras');
+    const d = document.getElementById('etq-adelante');
     if (orientacion === 1) {
-        atras.style.left = '5%'; atras.style.right = 'auto'; atras.textContent = '← ATRÁS';
-        adel.style.right = '5%'; adel.style.left = 'auto'; adel.textContent = 'ADELANTE →';
+        a.style.left='5%'; a.style.right='auto'; a.textContent='← ATRÁS';
+        d.style.right='5%'; d.style.left='auto'; d.textContent='ADELANTE →';
     } else {
-        atras.style.right = '5%'; atras.style.left = 'auto'; atras.textContent = 'ATRÁS →';
-        adel.style.left = '5%'; adel.style.right = 'auto'; adel.textContent = '← ADELANTE';
+        a.style.right='5%'; a.style.left='auto'; a.textContent='ATRÁS →';
+        d.style.left='5%'; d.style.right='auto'; d.textContent='← ADELANTE';
     }
 }
 
@@ -52,7 +49,8 @@ function girar() {
     info.textContent = '🔄 ' + (orientacion === 1 ? 'Mirando a la DERECHA' : 'Mirando a la IZQUIERDA');
 }
 
-function animar(nombre, forzarBucle = false) {
+// modo: 'bucle' repite siempre, 'una' ejecuta un ciclo y para, 'auto' respeta anim.loop
+function animar(nombre, modo = 'auto') {
     detenerAnimacion();
     const anim = animaciones[nombre];
     if (!anim) { info.textContent = '❌ Sin animación: ' + nombre; return; }
@@ -61,16 +59,17 @@ function animar(nombre, forzarBucle = false) {
     frameActual = 0;
     animacionActual = nombre;
     const total = anim.frames.length;
-    info.textContent = '▶ ' + nombre.toUpperCase() + ' · fase 1/' + total;
+    const repetir = modo === 'bucle' || (modo === 'auto' && anim.loop);
 
     personaje.src = anim.frames[0];
     if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 0);
+    info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase 1/' + total + (repetir ? ' [BUCLE]' : '');
 
     const intervalo = 1000 / anim.fps;
     intervaloAnimacion = setInterval(() => {
         frameActual++;
         if (frameActual >= total) {
-            if (anim.loop || forzarBucle) {
+            if (repetir) {
                 frameActual = 0;
                 personaje.src = anim.frames[0];
                 info.textContent = '🔁 ' + nombre.toUpperCase() + ' · fase 1/' + total + ' [BUCLE]';
@@ -83,13 +82,13 @@ function animar(nombre, forzarBucle = false) {
                     personaje.style.left = `${posicionActual}%`;
                     personaje.style.bottom = `${SUELO}%`;
                 }
-                setTimeout(() => animar('posicion_inicial'), 500);
+                // tras un golpe, volver al reposo VIVO (bucle)
+                setTimeout(() => activarBucle('posicion_inicial'), 500);
                 return;
             }
         } else {
             personaje.src = anim.frames[frameActual];
-            const sufijo = forzarBucle ? ' [BUCLE]' : '';
-            info.textContent = '▶ ' + nombre.toUpperCase() + ' · fase ' + (frameActual + 1) + '/' + total + sufijo;
+            info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase ' + (frameActual + 1) + '/' + total + (repetir ? ' [BUCLE]' : '');
             if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, frameActual / total);
         }
     }, intervalo);
@@ -97,32 +96,23 @@ function animar(nombre, forzarBucle = false) {
 
 function activarBucle(nombre) {
     bucleActivo = nombre;
-    animar(nombre, true);
+    animar(nombre, 'bucle');
     const btn = document.querySelector(`[data-anim="${nombre}"]`);
     if (btn) btn.classList.add('btn-activo');
 }
 
-function desactivarBucle() {
+function detenerBucle() {
     if (bucleActivo) {
         const btn = document.querySelector(`[data-anim="${bucleActivo}"]`);
         if (btn) btn.classList.remove('btn-activo');
     }
     bucleActivo = null;
     detenerAnimacion();
-    animar('posicion_inicial');
-}
-
-function manejarBotonDual(nombre) {
-    if (bucleActivo === nombre) {
-        desactivarBucle();
-        return;
+    // deja el personaje quieto en su último frame
+    if (animacionActual && animaciones[animacionActual]) {
+        personaje.src = animaciones[animacionActual].frames[animaciones[animacionActual].frames.length - 1];
     }
-    if (bucleActivo) {
-        const btnAnterior = document.querySelector(`[data-anim="${bucleActivo}"]`);
-        if (btnAnterior) btnAnterior.classList.remove('btn-activo');
-        bucleActivo = null;
-    }
-    animar(nombre);
+    info.textContent = '⏸ ' + (animacionActual || '').toUpperCase() + ' en pausa';
 }
 
 function construirBotones() {
@@ -134,30 +124,38 @@ function construirBotones() {
         btn.dataset.anim = b.anim;
 
         if (b.dual) {
-            const iniciarPresion = (e) => {
+            const down = (e) => {
                 e.preventDefault();
-                tiempoPresionado = Date.now();
-                timeoutBucle = setTimeout(() => {
-                    activarBucle(b.anim);
-                }, UMBRAL_PULSACION_LARGA);
+                tInicio = Date.now();
+                tmBucle = setTimeout(() => {
+                    // mantener: si ya está en bucle este, lo saca; si no, lo mete
+                    if (bucleActivo === b.anim) detenerBucle();
+                    else activarBucle(b.anim);
+                }, UMBRAL);
             };
-            const finalizarPresion = (e) => {
+            const up = (e) => {
                 e.preventDefault();
-                clearTimeout(timeoutBucle);
-                const duracion = Date.now() - tiempoPresionado;
-                if (duracion < UMBRAL_PULSACION_LARGA && bucleActivo !== b.anim) {
-                    manejarBotonDual(b.anim);
+                clearTimeout(tmBucle);
+                const dur = Date.now() - tInicio;
+                if (dur < UMBRAL) {
+                    // toque corto
+                    if (bucleActivo === b.anim) {
+                        detenerBucle();            // estaba en bucle -> apagar
+                    } else {
+                        if (bucleActivo) detenerBucle();
+                        animar(b.anim, 'una');     // estaba quieto -> un ciclo
+                    }
                 }
             };
-            btn.addEventListener('touchstart', iniciarPresion, { passive: false });
-            btn.addEventListener('touchend', finalizarPresion, { passive: false });
-            btn.addEventListener('mousedown', iniciarPresion);
-            btn.addEventListener('mouseup', finalizarPresion);
-            btn.addEventListener('mouseleave', () => clearTimeout(timeoutBucle));
+            btn.addEventListener('touchstart', down, { passive: false });
+            btn.addEventListener('touchend', up, { passive: false });
+            btn.addEventListener('mousedown', down);
+            btn.addEventListener('mouseup', up);
+            btn.addEventListener('mouseleave', () => clearTimeout(tmBucle));
         } else {
             btn.onclick = () => {
-                if (bucleActivo) desactivarBucle();
-                animar(b.anim);
+                if (bucleActivo) detenerBucle();
+                animar(b.anim, 'auto');
             };
         }
         cont.appendChild(btn);
@@ -180,5 +178,6 @@ window.addEventListener('load', () => {
     precargar();
     construirBotones();
     actualizarEtiquetas();
-    setTimeout(() => animar('posicion_inicial'), 300);
+    // arranca VIVO en bucle
+    setTimeout(() => activarBucle('posicion_inicial'), 300);
 });
