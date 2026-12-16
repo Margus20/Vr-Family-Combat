@@ -6,6 +6,7 @@ let orientacion = 1; // 1 = mirando derecha, -1 = mirando izquierda
 const SUELO = 11;    // debe coincidir con el bottom del #personaje en el CSS
 const UMBRAL = 700;  // ms para detectar pulsación larga (subido para Voice Access)
 let bucleActivo = null; // nombre de la animación en bucle, o null
+let holdModoActivo = null; // 'loop' o 'pose'
 let tInicio = 0;
 let tmBucle = null;
 let ultimoClick = 0; // protección contra eventos duplicados de Voice Access
@@ -97,9 +98,33 @@ function animar(nombre, modo = 'auto') {
 
 function activarBucle(nombre) {
     bucleActivo = nombre;
+    holdModoActivo = 'loop';
     animar(nombre, 'bucle');
     const btn = document.querySelector(`[data-anim="${nombre}"]`);
     if (btn) btn.classList.add('btn-activo');
+}
+
+// Pose fija: muestra el último fotograma y lo deja congelado.
+function activarPose(nombre) {
+    detenerAnimacion();
+    const anim = animaciones[nombre];
+    if (!anim) return;
+    aplicarVolteo(nombre);
+    animacionActual = nombre;
+    bucleActivo = nombre;
+    holdModoActivo = 'pose';
+    personaje.src = anim.frames[anim.frames.length - 1];
+    if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 1);
+    info.textContent = '🧎 ' + nombre.toUpperCase() + ' [MANTENIENDO]';
+    const btn = document.querySelector(`[data-anim="${nombre}"]`);
+    if (btn) btn.classList.add('btn-activo');
+}
+
+// Soltar una pose -> volver a posicion inicial respirando.
+function soltarPose() {
+    const btn = document.querySelector(`[data-anim="${bucleActivo}"]`);
+    if (btn) btn.classList.remove('btn-activo');
+    activarBucle('posicion_inicial');
 }
 
 function detenerBucle() {
@@ -108,6 +133,7 @@ function detenerBucle() {
         if (btn) btn.classList.remove('btn-activo');
     }
     bucleActivo = null;
+    holdModoActivo = null;
     detenerAnimacion();
     // deja el personaje quieto en su último frame
     if (animacionActual && animaciones[animacionActual]) {
@@ -125,15 +151,21 @@ function construirBotones() {
         btn.dataset.anim = b.anim;
 
         if (b.dual) {
+            const modoHold = b.hold === 'pose' ? 'pose' : 'loop';
             const down = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 tInicio = Date.now();
                 clearTimeout(tmBucle);
                 tmBucle = setTimeout(() => {
-                    // mantener: si ya está en bucle este, lo saca; si no, lo mete
-                    if (bucleActivo === b.anim) detenerBucle();
-                    else activarBucle(b.anim);
+                    // mantener: si ya está activo este botón, lo saca; si no, lo mete
+                    if (bucleActivo === b.anim) {
+                        if (modoHold === 'pose') soltarPose();
+                        else detenerBucle();
+                    } else {
+                        if (modoHold === 'pose') activarPose(b.anim);
+                        else activarBucle(b.anim);
+                    }
                 }, UMBRAL);
             };
             const up = (e) => {
@@ -141,8 +173,11 @@ function construirBotones() {
                 e.stopPropagation();
                 clearTimeout(tmBucle);
                 const dur = Date.now() - tInicio;
-                if (dur < UMBRAL) {
-                    // toque corto
+                if (modoHold === 'pose') {
+                    // Pose: al soltar, siempre volver a posicion inicial.
+                    if (bucleActivo === b.anim) soltarPose();
+                } else if (dur < UMBRAL) {
+                    // Bucle con toque corto: un ciclo y volver al reposo.
                     if (bucleActivo === b.anim) {
                         detenerBucle();            // estaba en bucle -> apagar
                     } else {
