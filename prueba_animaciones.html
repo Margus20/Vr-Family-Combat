@@ -22,6 +22,47 @@
 
     <div id="botonera"></div>
 
+    <!-- Consola visual de depuración -->
+    <div id="consola" style="position:fixed; bottom:0; left:0; right:0; max-height:30vh; overflow-y:auto; background:rgba(0,0,0,0.95); color:#0f0; font-family:monospace; font-size:11px; padding:5px; z-index:9999; border-top:2px solid #0f0; display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <strong>🐛 CONSOLA DE DEPURACIÓN</strong>
+            <button onclick="document.getElementById('consola').style.display='none'" style="background:#f00; color:#fff; border:none; padding:2px 8px; border-radius:3px; cursor:pointer;">✕</button>
+        </div>
+        <div id="consola-contenido"></div>
+    </div>
+    <button id="btn-consola" onclick="document.getElementById('consola').style.display='block'" style="position:fixed; bottom:5px; right:5px; background:#0f0; color:#000; border:none; padding:5px 10px; border-radius:5px; font-weight:bold; cursor:pointer; z-index:9998;">🐛 Consola</button>
+
+    <!-- Sistema de consola (debe ir ANTES de los demás scripts) -->
+    <script>
+        // Sistema de consola visual
+        const consolaContenido = document.getElementById('consola-contenido');
+        
+        function log(msg, tipo = 'info') {
+            const colores = { info: '#0f0', error: '#f00', warn: '#ff0', debug: '#0ff' };
+            const linea = document.createElement('div');
+            linea.style.color = colores[tipo] || '#0f0';
+            linea.style.marginBottom = '2px';
+            linea.style.borderBottom = '1px solid #333';
+            linea.style.paddingBottom = '2px';
+            const hora = new Date().toLocaleTimeString();
+            linea.textContent = `[${hora}] ${msg}`;
+            consolaContenido.appendChild(linea);
+            consolaContenido.scrollTop = consolaContenido.scrollHeight;
+        }
+
+        // Capturar errores automáticamente
+        window.onerror = function(msg, url, line) {
+            log('❌ ERROR: ' + msg + ' (línea ' + line + ')', 'error');
+            return false;
+        };
+
+        window.addEventListener('unhandledrejection', function(event) {
+            log('❌ PROMESA RECHAZADA: ' + event.reason, 'error');
+        });
+
+        log('✅ Sistema de consola iniciado', 'info');
+    </script>
+
     <script>const botones = [];</script>
     <script src="js/botones/posicion_inicial.js"></script>
     <script src="js/botones/agachado.js"></script>
