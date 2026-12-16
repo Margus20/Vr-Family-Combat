@@ -22,6 +22,11 @@ const framesSaltoMortal = [
     SM + 'backflip_05.png'
 ];
 
+// Agachado es una POSE de un solo fotograma, no una secuencia.
+const framesAgachado = [
+    R + 'agachado/crouch_02.png'
+];
+
 // Todos los sprites se generaron mirando hacia la DERECHA, así que
 // ninguna animación necesita volteo base. El volteo lo decide
 // únicamente la orientación (botón Girar) en el controlador.
@@ -30,10 +35,19 @@ const animacionesIzquierda = [];
 const animaciones = {
 
     // Reposo: se ejecuta en bucle mientras no se pulse ningún botón.
+    // fps 2 hace que el ciclo de 3 imágenes dure 1.5s, respiración natural.
     posicion_inicial: {
         frames: framesPosicionInicial,
-        fps: 6,
+        fps: 2,
         loop: true
+    },
+
+    // Agachado: pose fija de un solo fotograma. El controlador la sostiene
+    // mientras el botón esté presionado y al soltar regresa a reposo.
+    agachado: {
+        frames: framesAgachado,
+        fps: 4,
+        loop: false
     },
 
     // Salto mortal hacia atrás: secuencia 01 -> 05, se desplaza hacia atrás.
@@ -71,7 +85,7 @@ const animaciones = {
     // }
     //
     // Carpetas pendientes por confirmar (una por vez):
-    // caminando, corriendo, agachado, salto, voltereta_apoyado_en_manos,
+    // caminando, corriendo, salto, voltereta_apoyado_en_manos,
     // golpe_de_pie_derecho, golpe_de_pie_izquierdo, golpe_izquierdo_agachado,
     // uppercut, patada_de_pie_derecha, patada_de_pie_izquierda,
     // patada_baja_izquierda, patada_derecha_agachado, patada_voladora_derecha,
