@@ -4,15 +4,17 @@ let intervaloAnimacion = null;
 let posicionActual = 50;
 let orientacion = 1; // 1 = mirando derecha, -1 = mirando izquierda
 const SUELO = 11;    // debe coincidir con el bottom del #personaje en el CSS
-const UMBRAL = 700;  // ms para detectar pulsación larga (subido para Voice Access)
+const UMBRAL_LOOP = 700;  // ms para detectar pulsación larga en bucle
+const UMBRAL_POSE = 400;  // ms para detectar pulsación larga en pose
 let bucleActivo = null; // nombre de la animación en bucle, o null
 let holdModoActivo = null; // 'loop' o 'pose'
 let tInicio = 0;
 let tmBucle = null;
-let ultimoClick = 0; // protección contra eventos duplicados de Voice Access
+let acaboDeMantener = false; // evita duplicados entre touch y click
 
 // Función de log que usa la consola visual si existe
-function log(msg, tipo = 'info') {
+function log(msg, tipo) {
+    tipo = tipo || 'info';
     if (typeof window.log === 'function') {
         window.log(msg, tipo);
     } else {
@@ -21,18 +23,18 @@ function log(msg, tipo = 'info') {
 }
 
 // ============ DIAGNÓSTICO INICIAL ============
-log('🔍 INICIANDO DIAGNÓSTICO...', 'debug');
+log('🔍 CONTROLADOR NUEVO CARGADO (con pose y click activo)', 'info');
 
 if (typeof botones === 'undefined') {
     log('❌ ERROR: El array "botones" no existe', 'error');
 } else {
-    log('✅ Array "botones" existe con ' + botones.length + ' elementos', 'info');
+    log('✅ Array "botones" existe con ' + botones.length + ' elementos: ' + botones.map(b => b.anim).join(', '), 'info');
 }
 
 if (typeof animaciones === 'undefined') {
     log('❌ ERROR: El objeto "animaciones" no existe', 'error');
 } else {
-    log('✅ Objeto "animaciones" existe con ' + Object.keys(animaciones).length + ' animaciones', 'info');
+    log('✅ Objeto "animaciones" existe con ' + Object.keys(animaciones).length + ' animaciones: ' + Object.keys(animaciones).join(', '), 'info');
 }
 
 if (typeof animacionesIzquierda === 'undefined') {
@@ -73,7 +75,7 @@ function detenerAnimacion() {
 }
 
 function aplicarVolteo(nombre) {
-    const esIzq = animacionesIzquierda.includes(nombre);
+    const esIzq = (typeof animacionesIzquierda !== 'undefined') && animacionesIzquierda.includes(nombre);
     const debe = (orientacion === 1 && esIzq) || (orientacion === -1 && !esIzq);
     personaje.classList.toggle('volteado', debe);
 }
@@ -107,7 +109,8 @@ function girar() {
 }
 
 // modo: 'bucle' repite siempre, 'una' ejecuta un ciclo y para, 'auto' respeta anim.loop
-function animar(nombre, modo = 'auto') {
+function animar(nombre, modo) {
+    modo = modo || 'auto';
     log('▶ animar("' + nombre + '", "' + modo + '")', 'debug');
     detenerAnimacion();
     const anim = animaciones[nombre];
@@ -193,6 +196,13 @@ function soltarPose() {
     activarBucle('posicion_inicial');
 }
 
+// Pose momentanea: se agacha un instante y vuelve al reposo (toque corto)
+function poseMomentanea(nombre) {
+    log('⚡ poseMomentanea("' + nombre + '")', 'debug');
+    activarPose(nombre);
+    setTimeout(() => { if (bucleActivo === nombre) soltarPose(); }, 700);
+}
+
 function detenerBucle() {
     log('⏸ detenerBucle()', 'debug');
     if (bucleActivo) {
@@ -223,75 +233,55 @@ function construirBotones() {
         btn.dataset.anim = b.anim;
 
         if (b.dual) {
-            const modoHold = b.hold === 'pose' ? 'pose' : 'loop';
-            log('🎯 Botón dual "' + b.etiqueta + '": modo=' + modoHold + ', umbral=' + UMBRAL + 'ms', 'info');
+            const esPose = b.hold === 'pose';
+            const umbral = esPose ? UMBRAL_POSE : UMBRAL_LOOP;
+            log('🎯 Botón dual "' + b.etiqueta + '": modo=' + (esPose ? 'pose' : 'loop') + ', umbral=' + umbral + 'ms', 'info');
 
             const down = (e) => {
-                log('👇 ' + b.etiqueta + ' - ' + e.type + ' (tipo=' + e.type + ')', 'debug');
                 e.preventDefault();
-                e.stopPropagation();
+                acaboDeMantener = false;
                 tInicio = Date.now();
                 clearTimeout(tmBucle);
+                log('👇 ' + b.etiqueta + ' - ' + e.type, 'debug');
                 tmBucle = setTimeout(() => {
-                    log('⏱ ' + b.etiqueta + ' - umbral alcanzado (' + UMBRAL + 'ms)', 'debug');
-                    // mantener: si ya está activo este botón, lo saca; si no, lo mete
-                    if (bucleActivo === b.anim) {
-                        if (modoHold === 'pose') soltarPose();
-                        else detenerBucle();
-                    } else {
-                        if (modoHold === 'pose') activarPose(b.anim);
-                        else activarBucle(b.anim);
-                    }
-                }, UMBRAL);
+                    acaboDeMantener = true;
+                    log('⏱ ' + b.etiqueta + ' - MANTENIDO (' + umbral + 'ms)', 'debug');
+                    if (esPose) activarPose(b.anim);
+                    else activarBucle(b.anim);
+                }, umbral);
             };
             const up = (e) => {
-                log('👆 ' + b.etiqueta + ' - ' + e.type + ' (duración=' + (Date.now() - tInicio) + 'ms)', 'debug');
                 e.preventDefault();
-                e.stopPropagation();
                 clearTimeout(tmBucle);
                 const dur = Date.now() - tInicio;
-                if (modoHold === 'pose') {
-                    // Pose: al soltar, siempre volver a posicion inicial.
-                    if (bucleActivo === b.anim) soltarPose();
-                } else if (dur < UMBRAL) {
-                    // Bucle con toque corto: un ciclo y volver al reposo.
-                    if (bucleActivo === b.anim) {
-                        detenerBucle();            // estaba en bucle -> apagar
-                    } else {
-                        if (bucleActivo) detenerBucle();
-                        animar(b.anim, 'una');     // estaba quieto -> un ciclo
-                    }
+                log('👆 ' + b.etiqueta + ' - ' + e.type + ' dur=' + dur + 'ms mantenido=' + acaboDeMantener, 'debug');
+                if (esPose && acaboDeMantener) {
+                    soltarPose();
                 }
             };
+            // CLICK es la acción primaria: la usa Voice Access y el toque corto con dedo
+            const click = (e) => {
+                e.preventDefault();
+                log('🖱 ' + b.etiqueta + ' - click mantenido=' + acaboDeMantener, 'debug');
+                if (acaboDeMantener) {
+                    acaboDeMantener = false;
+                    return; // ya se ejecutó en el mantener
+                }
+                // Toque corto: ejecutar acción
+                if (esPose) {
+                    poseMomentanea(b.anim);
+                } else {
+                    if (bucleActivo === b.anim) detenerBucle();
+                    else animar(b.anim, 'una');
+                }
+            };
+
             btn.addEventListener('touchstart', down, { passive: false });
             btn.addEventListener('touchend', up, { passive: false });
-            btn.addEventListener('mousedown', (e) => {
-                log('🖱 ' + b.etiqueta + ' - mousedown', 'debug');
-                // Si hubo un click por voz hace menos de 100ms, ignorar duplicado
-                if (Date.now() - ultimoClick < 100) {
-                    log('⚠️ mousedown ignorado (duplicado de Voice Access)', 'warn');
-                    return;
-                }
-                down(e);
-            });
-            btn.addEventListener('mouseup', (e) => {
-                log('🖱 ' + b.etiqueta + ' - mouseup', 'debug');
-                if (Date.now() - ultimoClick < 100) {
-                    log('⚠️ mouseup ignorado (duplicado de Voice Access)', 'warn');
-                    return;
-                }
-                up(e);
-            });
-            btn.addEventListener('click', (e) => {
-                log('🖱 ' + b.etiqueta + ' - click (bucleActivo="' + bucleActivo + '")', 'debug');
-                // Marca el momento del click para filtrar el duplicado de Voice Access
-                ultimoClick = Date.now();
-                e.preventDefault();
-            });
-            btn.addEventListener('mouseleave', () => {
-                log('🖱 ' + b.etiqueta + ' - mouseleave', 'debug');
-                clearTimeout(tmBucle);
-            });
+            btn.addEventListener('mousedown', down);
+            btn.addEventListener('mouseup', up);
+            btn.addEventListener('click', click);
+            btn.addEventListener('mouseleave', () => clearTimeout(tmBucle));
         } else {
             btn.onclick = () => {
                 log('🖱 ' + b.etiqueta + ' - click simple', 'debug');
