@@ -1,10 +1,23 @@
 // Loader de scripts. En vez de escribir las rutas a mano, se declara cada
 // movimiento UNA vez y el bucle genera sus archivos automaticamente.
-// Para agregar un boton nuevo: agrega su nombre al array de abajo y crea
-// sus archivos en js/botones/, js/controladores/ y js/animaciones/.
+//
+// REGLA DE ORO: el array movimientos es una lista ACUMULATIVA. Cada boton
+// nuevo se AGREGA al final, nunca se reemplaza ni se borra un nombre
+// anterior. Si un boton desaparece, es porque se borro su nombre de aqui.
+//
+// Para agregar un boton nuevo:
+//   1. Agrega su nombre al final del array movimientos (o acciones).
+//   2. Crea js/botones/NOMBRE.js
+//   3. Crea js/controladores/NOMBRE.js
+//   4. Si tiene animacion, crea js/animaciones/NOMBRE.js
 
 // Movimientos que tienen animacion (boton + controlador + animacion)
-const movimientos = ['posicion_inicial', 'agachado', 'bloqueo_de_pie'];
+const movimientos = [
+    'posicion_inicial',
+    'agachado',
+    'bloqueo_agachado',
+    'bloqueo_de_pie'
+];
 
 // Acciones del sistema que no tienen animacion (boton + controlador)
 const acciones = ['girar'];
