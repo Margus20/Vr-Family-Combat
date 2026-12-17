@@ -35,10 +35,10 @@ const animacionesIzquierda = [];
 const animaciones = {
 
     // Reposo: se ejecuta en bucle mientras no se pulse ningún botón.
-    // fps 2 hace que el ciclo de 3 imágenes dure 1.5s, respiración natural.
+    // fps 5 hace que el ciclo de 3 imágenes dure 0.6s, respiración rápida y natural.
     posicion_inicial: {
         frames: framesPosicionInicial,
-        fps: 2,
+        fps: 5,
         loop: true
     },
 
