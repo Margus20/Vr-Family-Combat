@@ -1,0 +1,55 @@
+:root {
+    /* Colores principales */
+    --color-dorado: #ffd700;
+    --color-fondo-oscuro: #1a1a2e;
+    --color-fondo-medio: #16213e;
+    --color-fondo-claro: #0f3460;
+    --color-cielo: #87CEEB;
+    --color-pasto: #228B22;
+    --color-pasto-oscuro: #1a6b1a;
+
+    /* Colores de botones */
+    --btn-movimiento-1: #4CAF50;
+    --btn-movimiento-2: #2E7D32;
+    --btn-ataque-1: #e94560;
+    --btn-ataque-2: #c62828;
+    --btn-defensa-1: #2196F3;
+    --btn-defensa-2: #1565C0;
+    --btn-especial-1: #FF9800;
+    --btn-especial-2: #E65100;
+    --btn-reaccion-1: #607D8B;
+    --btn-reaccion-2: #37474F;
+    --btn-sistema-1: #9C27B0;
+    --btn-sistema-2: #6A1B9A;
+
+    /* Sombras y transparencias */
+    --sombra-boton: rgba(0,0,0,0.3);
+    --sombra-texto: rgba(0,0,0,0.5);
+    --sombra-escenario: rgba(255, 215, 0, 0.3);
+    --sombra-personaje: rgba(0,0,0,0.4);
+    --fondo-info: rgba(0,0,0,0.6);
+    --fondo-linea-piso: rgba(0,0,0,0.3);
+    --fondo-etiquetas: rgba(255,255,255,0.6);
+
+    /* Tamaños */
+    --padding-body: 0.5vw;
+    --borde-escenario: 0.3vw;
+    --borde-radius-escenario: 1vw;
+    --borde-info: 0.2vw;
+    --borde-radius-info: 0.6vw;
+    --borde-radius-btn: 0.8vw;
+    --gap-botonera: 0.5vw;
+    --gap-botonera-tablet: 0.6vw;
+    --gap-botonera-desktop: 0.5vw;
+    --gap-botonera-grande: 0.4vw;
+    --sombra-btn: 0.3vw;
+    --sombra-btn-hover: 0.5vw;
+    --sombra-btn-active: 0.1vw;
+    --borde-activo: 0.2vw;
+    --sombra-activo: 1vw;
+    --inset-activo: 0.5vw;
+
+    /* Umbrales de interacción */
+    --umbral-hover: -0.2vw;
+    --umbral-active: 0.2vw;
+}
