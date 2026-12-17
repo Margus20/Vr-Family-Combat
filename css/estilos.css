@@ -43,7 +43,7 @@ h1 {
 
 #personaje {
     position: absolute;
-    bottom: 11%;
+    bottom: 9%;
     left: 50%;
     transform: translateX(-50%);
     image-rendering: pixelated;
