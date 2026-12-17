@@ -183,8 +183,8 @@ function construirBotones() {
             const umbral = esPose ? UMBRAL_POSE : UMBRAL_LOOP;
             log('🎯 dual "' + b.etiqueta + '" modo=' + (esPose ? 'pose' : 'loop') + ' umbral=' + umbral, 'info');
 
+            // AJUSTE 1: quitado e.preventDefault() para no bloquear click
             const down = (e) => {
-                e.preventDefault();
                 acaboDeMantener = false;
                 tInicio = Date.now();
                 clearTimeout(tmBucle);
@@ -196,13 +196,10 @@ function construirBotones() {
                 }, umbral);
             };
 
-            // CORRECCION CLAVE: up NO suelta nada. La pose/bucle queda activo
-            // hasta que el usuario de un toque corto para desactivarlo.
+            // AJUSTE 2: quitado e.preventDefault() para no bloquear click
             const up = (e) => {
-                e.preventDefault();
                 clearTimeout(tmBucle);
                 log('👆 ' + b.etiqueta + ' ' + e.type + ' dur=' + (Date.now() - tInicio) + 'ms mantenido=' + acaboDeMantener, 'debug');
-                // NO hacer nada aqui, la pose/bucle se mantiene activo
             };
 
             const click = (e) => {
@@ -224,10 +221,9 @@ function construirBotones() {
                 }
             };
 
-            btn.addEventListener('touchstart', down, { passive: false });
-            btn.addEventListener('touchend', up, { passive: false });
-            btn.addEventListener('mousedown', down);
-            btn.addEventListener('mouseup', up);
+            // AJUSTE 3: passive true y eliminados mousedown/mouseup (causan duplicados)
+            btn.addEventListener('touchstart', down, { passive: true });
+            btn.addEventListener('touchend', up, { passive: true });
             btn.addEventListener('click', click);
             btn.addEventListener('mouseleave', () => clearTimeout(tmBucle));
         } else {
