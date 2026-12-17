@@ -135,7 +135,7 @@ function activarPose(nombre) {
     holdModoActivo = 'pose';
     personaje.src = anim.frames[anim.frames.length - 1];
     if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 1);
-    info.textContent = '🧎 ' + nombre.toUpperCase() + ' [MANTENIENDO]';
+    info.textContent = '🧎 ' + nombre.toUpperCase() + ' [SOSTENIDO]';
     const btn = document.querySelector('[data-anim="' + nombre + '"]');
     if (btn) btn.classList.add('btn-activo');
 }
@@ -191,21 +191,27 @@ function construirBotones() {
                 log('👇 ' + b.etiqueta + ' ' + e.type, 'debug');
                 tmBucle = setTimeout(() => {
                     acaboDeMantener = true;
-                    log('⏱ ' + b.etiqueta + ' MANTENIDO', 'debug');
+                    log('⏱ ' + b.etiqueta + ' MANTENIDO -> activar', 'debug');
                     if (esPose) activarPose(b.anim); else activarBucle(b.anim);
                 }, umbral);
             };
+
+            // CORRECCION CLAVE: up NO suelta nada. La pose/bucle queda activo
+            // hasta que el usuario de un toque corto para desactivarlo.
             const up = (e) => {
                 e.preventDefault();
                 clearTimeout(tmBucle);
                 log('👆 ' + b.etiqueta + ' ' + e.type + ' dur=' + (Date.now() - tInicio) + 'ms mantenido=' + acaboDeMantener, 'debug');
-                if (esPose && acaboDeMantener) soltarPose();
+                // NO hacer nada aqui, la pose/bucle se mantiene activo
             };
-            // AJUSTE CLAVE: si ya esta en pose sostenida, el toque corto la suelta
+
             const click = (e) => {
                 e.preventDefault();
                 log('🖱 ' + b.etiqueta + ' click mantenido=' + acaboDeMantener + ' bucleActivo=' + bucleActivo, 'debug');
-                if (acaboDeMantener) { acaboDeMantener = false; return; }
+                if (acaboDeMantener) {
+                    acaboDeMantener = false;
+                    return;
+                }
                 if (esPose) {
                     if (bucleActivo === b.anim) {
                         soltarPose();
