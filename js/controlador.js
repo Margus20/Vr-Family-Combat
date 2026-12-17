@@ -12,27 +12,24 @@ let tInicio = 0;
 let tmBucle = null;
 let acaboDeMantener = false;
 
-// CORRECCION CLAVE: solo creamos log si NO existe ya.
-// Si el HTML ya definio window.log (la consola verde), la usamos tal cual.
-// NO redefinimos para evitar recursion infinita.
 if (typeof window.log !== 'function') {
     window.log = function(msg, tipo) {
         console.log('[' + (tipo || 'info') + '] ' + msg);
     };
 }
 
-log('🔍 CONTROLADOR NUEVO CARGADO', 'info');
+log('🔍 CONTROLADOR CARGADO', 'info');
 
 try {
     if (typeof botones !== 'undefined' && Array.isArray(botones)) {
         log('✅ botones con ' + botones.length + ' items: ' + botones.map(b => b.anim).join(', '), 'info');
     } else {
-        log('⚠️ botones no existe (revisa el orden de carga del HTML)', 'warn');
+        log('⚠️ botones no existe', 'warn');
     }
     if (typeof animaciones !== 'undefined' && animaciones) {
         log('✅ animaciones con ' + Object.keys(animaciones).length + ' claves: ' + Object.keys(animaciones).join(', '), 'info');
     } else {
-        log('⚠️ animaciones no existe (revisa que animaciones.js cargue antes)', 'warn');
+        log('⚠️ animaciones no existe', 'warn');
     }
 } catch (err) {
     log('❌ Diagnostico fallo pero el controlador sigue vivo: ' + err.message, 'error');
@@ -204,12 +201,21 @@ function construirBotones() {
                 log('👆 ' + b.etiqueta + ' ' + e.type + ' dur=' + (Date.now() - tInicio) + 'ms mantenido=' + acaboDeMantener, 'debug');
                 if (esPose && acaboDeMantener) soltarPose();
             };
+            // AJUSTE CLAVE: si ya esta en pose sostenida, el toque corto la suelta
             const click = (e) => {
                 e.preventDefault();
-                log('🖱 ' + b.etiqueta + ' click mantenido=' + acaboDeMantener, 'debug');
+                log('🖱 ' + b.etiqueta + ' click mantenido=' + acaboDeMantener + ' bucleActivo=' + bucleActivo, 'debug');
                 if (acaboDeMantener) { acaboDeMantener = false; return; }
-                if (esPose) poseMomentanea(b.anim);
-                else { if (bucleActivo === b.anim) detenerBucle(); else animar(b.anim, 'una'); }
+                if (esPose) {
+                    if (bucleActivo === b.anim) {
+                        soltarPose();
+                    } else {
+                        poseMomentanea(b.anim);
+                    }
+                } else {
+                    if (bucleActivo === b.anim) detenerBucle();
+                    else animar(b.anim, 'una');
+                }
             };
 
             btn.addEventListener('touchstart', down, { passive: false });
