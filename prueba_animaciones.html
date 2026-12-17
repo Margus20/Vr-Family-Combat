@@ -36,10 +36,9 @@
 
     <!-- Sistema de consola (debe ir ANTES de los demás scripts) -->
     <script>
-        // Sistema de consola visual
         const consolaContenido = document.getElementById('consola-contenido');
-        
-        function log(msg, tipo = 'info') {
+        function log(msg, tipo) {
+            tipo = tipo || 'info';
             const colores = { info: '#0f0', error: '#f00', warn: '#ff0', debug: '#0ff' };
             const linea = document.createElement('div');
             linea.style.color = colores[tipo] || '#0f0';
@@ -47,28 +46,38 @@
             linea.style.borderBottom = '1px solid #333';
             linea.style.paddingBottom = '2px';
             const hora = new Date().toLocaleTimeString();
-            linea.textContent = `[${hora}] ${msg}`;
+            linea.textContent = '[' + hora + '] ' + msg;
             consolaContenido.appendChild(linea);
             consolaContenido.scrollTop = consolaContenido.scrollHeight;
         }
-
-        // Capturar errores automáticamente
         window.onerror = function(msg, url, line) {
-            log('❌ ERROR: ' + msg + ' (línea ' + line + ')', 'error');
+            log('❌ ERROR: ' + msg + ' (linea ' + line + ')', 'error');
             return false;
         };
-
-        window.addEventListener('unhandledrejection', function(event) {
-            log('❌ PROMESA RECHAZADA: ' + event.reason, 'error');
-        });
-
         log('✅ Sistema de consola iniciado', 'info');
     </script>
 
-    <script>const botones = [];</script>
+    <!-- Arrays globales (deben existir antes que botones y controladores) -->
+    <script>const botones = []; const controladores = [];</script>
+
+    <!-- 1. Botones (definen qué botones existen) -->
     <script src="js/botones/posicion_inicial.js"></script>
     <script src="js/botones/agachado.js"></script>
+    <script src="js/botones/girar.js"></script>
+
+    <!-- 2. Controladores (definen cómo se comporta cada botón) -->
+    <script src="js/controladores/posicion_inicial.js"></script>
+    <script src="js/controladores/agachado.js"></script>
+    <script src="js/controladores/girar.js"></script>
+
+    <!-- 3. Datos de animaciones -->
     <script src="js/animaciones.js"></script>
+
+    <!-- 4. Motor del juego (estado + funciones puras) -->
+    <script src="js/estado.js"></script>
+    <script src="js/motor.js"></script>
+
+    <!-- 5. Controlador principal (construye botones y arranca) -->
     <script src="js/controlador.js"></script>
 </body>
 </html>
