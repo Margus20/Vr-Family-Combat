@@ -1,5 +1,5 @@
 // Estado global del juego. Variables compartidas por el motor y los controladores.
-const SUELO = 11;
+const SUELO = 9;
 const UMBRAL_LOOP = 700;
 const UMBRAL_POSE = 400;
 let orientacion = 1;
