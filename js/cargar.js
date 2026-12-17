@@ -4,7 +4,7 @@
 // sus archivos en js/botones/, js/controladores/ y js/animaciones/.
 
 // Movimientos que tienen animacion (boton + controlador + animacion)
-const movimientos = ['posicion_inicial', 'agachado', 'bloqueo_agachado'];
+const movimientos = ['posicion_inicial', 'agachado', 'bloqueo_de_pie'];
 
 // Acciones del sistema que no tienen animacion (boton + controlador)
 const acciones = ['girar'];
