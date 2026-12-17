@@ -1,0 +1,56 @@
+/* Botones líquidos estilo Amazon */
+.btn {
+    width: 100%;
+    padding: 1.5vw 1vw;
+    border: none;
+    border-radius: var(--borde-radius-btn);
+    font-size: clamp(10px, 2.5vw, 14px);
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: white;
+    text-align: center;
+    box-shadow: 0 var(--sombra-btn) 0 var(--sombra-boton);
+    font-family: 'Arial Black', Arial, sans-serif;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    line-height: 1.2;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.btn:hover {
+    transform: translateY(var(--umbral-hover));
+    box-shadow: 0 var(--sombra-btn-hover) 0 var(--sombra-boton);
+    filter: brightness(1.1);
+}
+
+.btn:active {
+    transform: translateY(var(--umbral-active));
+    box-shadow: 0 var(--sombra-btn-active) 0 var(--sombra-boton);
+    filter: brightness(0.95);
+}
+
+.btn-activo {
+    box-shadow: 0 0 var(--sombra-activo) var(--color-dorado), inset 0 0 var(--inset-activo) rgba(255,215,0,0.5);
+    border: var(--borde-activo) solid var(--color-dorado);
+    animation: pulso 1.5s ease-in-out infinite;
+}
+
+@keyframes pulso {
+    0%, 100% { box-shadow: 0 0 0.5vw var(--color-dorado), inset 0 0 0.3vw rgba(255,215,0,0.3); }
+    50% { box-shadow: 0 0 1.2vw var(--color-dorado), inset 0 0 0.6vw rgba(255,215,0,0.6); }
+}
+
+/* Colores de botones por categoría */
+.btn-movimiento { background: linear-gradient(135deg, var(--btn-movimiento-1), var(--btn-movimiento-2)); }
+.btn-ataque { background: linear-gradient(135deg, var(--btn-ataque-1), var(--btn-ataque-2)); }
+.btn-defensa { background: linear-gradient(135deg, var(--btn-defensa-1), var(--btn-defensa-2)); }
+.btn-especial { background: linear-gradient(135deg, var(--btn-especial-1), var(--btn-especial-2)); }
+.btn-reaccion { background: linear-gradient(135deg, var(--btn-reaccion-1), var(--btn-reaccion-2)); }
+.btn-sistema { background: linear-gradient(135deg, var(--btn-sistema-1), var(--btn-sistema-2)); }
