@@ -60,24 +60,7 @@
     <!-- Arrays globales (deben existir antes que botones y controladores) -->
     <script>const botones = []; const controladores = [];</script>
 
-    <!-- 1. Botones (definen qué botones existen) -->
-    <script src="js/botones/posicion_inicial.js"></script>
-    <script src="js/botones/agachado.js"></script>
-    <script src="js/botones/girar.js"></script>
-
-    <!-- 2. Controladores (definen cómo se comporta cada botón) -->
-    <script src="js/controladores/posicion_inicial.js"></script>
-    <script src="js/controladores/agachado.js"></script>
-    <script src="js/controladores/girar.js"></script>
-
-    <!-- 3. Datos de animaciones -->
-    <script src="js/animaciones.js"></script>
-
-    <!-- 4. Motor del juego (estado + funciones puras) -->
-    <script src="js/estado.js"></script>
-    <script src="js/motor.js"></script>
-
-    <!-- 5. Controlador principal (construye botones y arranca) -->
-    <script src="js/controlador.js"></script>
+    <!-- Loader: carga todos los modulos en el orden correcto -->
+    <script src="js/cargar.js"></script>
 </body>
 </html>
