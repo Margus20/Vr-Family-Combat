@@ -10,3 +10,5 @@ let intervaloAnimacion = null;
 let bucleActivo = null;
 let holdModoActivo = null;
 let enAire = false;
+let bucleRetorno = 'posicion_inicial';
+let enSuelo = false;
