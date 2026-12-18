@@ -50,6 +50,9 @@ function animar(nombre, modo) {
     const repetir = modo === 'bucle' || (modo === 'auto' && anim.loop);
     // Si la animacion tiene elevacion, marcamos que esta en el aire
     if (anim.elevacion) { enAire = true; }
+    // AJUSTE 1: si NO tiene elevacion, aseguramos que pise el suelo
+    // (arregla interrumpir un salto en el aire: baja y luego anima)
+    if (!anim.elevacion) { personaje.style.bottom = SUELO + '%'; }
     personaje.src = anim.frames[0];
     if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 0);
     info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase 1/' + total + (repetir ? ' [BUCLE]' : '');
@@ -91,6 +94,13 @@ function animar(nombre, modo) {
                     posicionActual = Math.max(10, Math.min(90, posicionActual + dPct));
                     personaje.style.left = posicionActual + '%';
                     personaje.style.bottom = SUELO + '%';
+                }
+                // AJUSTE 2: si es animacion terminal (derribado), se queda
+                // en el ultimo fotograma en lugar de volver a de pie
+                if (anim.terminal) {
+                    enSuelo = true;
+                    info.textContent = '💀 ' + nombre.toUpperCase() + ' [EN SUELO]';
+                    return;
                 }
                 setTimeout(function() { activarBucle(bucleRetorno || 'posicion_inicial'); }, 500);
                 return;
@@ -145,6 +155,8 @@ function detenerBucle() {
     bucleActivo = null;
     holdModoActivo = null;
     enAire = false;
+    // AJUSTE 3: al detener cualquier bucle, el personaje ya no esta en el suelo
+    enSuelo = false;
     detenerAnimacion();
     if (animacionActual && animaciones[animacionActual]) {
         personaje.src = animaciones[animacionActual].frames[animaciones[animacionActual].frames.length - 1];
