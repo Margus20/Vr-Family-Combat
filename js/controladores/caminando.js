@@ -2,9 +2,10 @@
 // Reglas:
 //   - No se puede activar estando agachado (bucleActivo === 'agachado' o 'bloqueo_agachado').
 //   - No se puede activar estando en el aire (enAire === true).
-//   - Toque corto: una secuencia de pasos y vuelve al reposo.
+//   - Toque corto: una secuencia de pasos y vuelve a posicion_inicial.
 //   - Mantener: bucle de caminata hasta el borde de la pantalla.
-//   - Toque corto estando en bucle: detiene la caminata.
+//   - Toque corto estando en bucle: detiene la caminata y vuelve a posicion_inicial.
+//   - Siempre vuelve a posicion_inicial al terminar, ignorando bucleRetorno.
 controladores.push({
     anim: 'caminando',
     tipo: 'loop',
@@ -20,13 +21,15 @@ controladores.push({
             info.textContent = '⚠️ No puedes caminar en el aire';
             return;
         }
-        // Si ya esta caminando en bucle, detenerlo.
+        // Si ya esta caminando en bucle, detenerlo y volver a posicion_inicial.
         if (bucleActivo === 'caminando') {
             detenerBucle();
+            bucleRetorno = 'posicion_inicial';
             setTimeout(function() { activarBucle('posicion_inicial'); }, 300);
             return;
         }
-        // Toque corto: una secuencia de pasos.
+        // Toque corto: una secuencia de pasos. Siempre vuelve a posicion_inicial.
+        bucleRetorno = 'posicion_inicial';
         if (bucleActivo) detenerBucle();
         animar('caminando', 'una');
     },
@@ -41,7 +44,8 @@ controladores.push({
             info.textContent = '⚠️ No puedes caminar en el aire';
             return;
         }
-        // Mantener: bucle de caminata hasta el borde.
+        // Mantener: bucle de caminata hasta el borde. Siempre vuelve a posicion_inicial.
+        bucleRetorno = 'posicion_inicial';
         if (bucleActivo) detenerBucle();
         activarBucle('caminando');
     },
