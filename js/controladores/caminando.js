@@ -8,7 +8,7 @@
 controladores.push({
     anim: 'caminando',
     tipo: 'loop',
-    umbral: 500,
+    umbral: 400,
 
     onCorto: function() {
         // Condicion: no puede estar agachado ni en el aire.
