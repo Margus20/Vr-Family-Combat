@@ -11,7 +11,7 @@ animaciones.corriendo = {
         R + 'corriendo/05.png',
         R + 'corriendo/06.png'
     ],
-    fps: 12,
+    fps: 9,
     loop: false,
     desplazamiento: 120
 };
