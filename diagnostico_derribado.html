@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico: Derribado al Suelo</title>
+    <style>
+        body {
+            background: #1a1a2e;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 { color: #ffd700; }
+        .resultado {
+            background: #16213e;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #ffd700;
+        }
+        .valor { color: #00ff88; font-size: 1.5em; font-weight: bold; }
+        .alerta { color: #ff6b6b; }
+        .ok { color: #00ff88; }
+        canvas {
+            border: 2px solid #ffd700;
+            margin: 10px 0;
+            display: block;
+        }
+        .imagen-preview {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .imagen-preview img {
+            border: 2px solid #00ff88;
+            background: repeating-conic-gradient(#333 0% 25%, #555 0% 50%) 50% / 20px 20px;
+        }
+        button {
+            background: #ffd700;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover { background: #ffed4e; }
+        .pasos {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .pasos ol { padding-left: 20px; }
+        .pasos li { margin: 8px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Diagnóstico: Derribado al Suelo</h1>
+    <p>Esta herramienta mide automáticamente el espacio transparente de las imágenes de derribado para calcular el valor exacto de <code>ajusteY</code>.</p>
+
+    <div class="imagen-preview" id="preview"></div>
+
+    <div id="resultados"></div>
+
+    <div class="pasos">
+        <h3>📋 Cómo usar este diagnóstico:</h3>
+        <ol>
+            <li>Abre este archivo en tu navegador (GitHub Pages o local).</li>
+            <li>Espera a que carguen las 4 imágenes de derribado.</li>
+            <li>Lee el valor exacto de <code>ajusteY</code> recomendado para cada fotograma.</li>
+            <li>Copia el valor del <strong>fotograma final (defeat_04)</strong> y pégalo en <code>js/animaciones/derribado_al_suelo.js</code>.</li>
+        </ol>
+    </div>
+
+    <script>
+        const R = 'img/marcos_tulio/derribado_al_suelo/';
+        const frames = ['defeat_01.png', 'defeat_02.png', 'defeat_03.png', 'defeat_04.png'];
+        const preview = document.getElementById('preview');
+        const resultados = document.getElementById('resultados');
+
+        function analizarImagen(src, nombre, callback) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                const datos = ctx.getImageData(0, 0, img.width, img.height).data;
+                const ancho = img.width;
+                const alto = img.height;
+
+                // Escanear de abajo hacia arriba buscando el primer píxel no transparente
+                let pixelesTransparentesAbajo = 0;
+                let primerPixelSolido = -1;
+
+                for (let y = alto - 1; y >= 0; y--) {
+                    let filaTransparente = true;
+                    for (let x = 0; x < ancho; x++) {
+                        const idx = (y * ancho + x) * 4;
+                        const alpha = datos[idx + 3];
+                        if (alpha > 10) { // Si hay algo visible (umbral bajo para evitar ruido)
+                            filaTransparente = false;
+                            break;
+                        }
+                    }
+                    if (filaTransparente) {
+                        pixelesTransparentesAbajo++;
+                    } else {
+                        primerPixelSolido = y;
+                        break;
+                    }
+                }
+
+                // También medir el espacio transparente arriba
+                let pixelesTransparentesArriba = 0;
+                for (let y = 0; y < alto; y++) {
+                    let filaTransparente = true;
+                    for (let x = 0; x < ancho; x++) {
+                        const idx = (y * ancho + x) * 4;
+                        const alpha = datos[idx + 3];
+                        if (alpha > 10) {
+                            filaTransparente = false;
+                            break;
+                        }
+                    }
+                    if (filaTransparente) {
+                        pixelesTransparentesArriba++;
+                    } else {
+                        break;
+                    }
+                }
+
+                const altoPersonaje = alto - pixelesTransparentesAbajo - pixelesTransparentesArriba;
+                const porcentajeHuecoAbajo = ((pixelesTransparentesAbajo / alto) * 100).toFixed(1);
+
+                callback({
+                    nombre: nombre,
+                    ancho: ancho,
+                    alto: alto,
+                    huecoAbajo: pixelesTransparentesAbajo,
+                    huecoArriba: pixelesTransparentesArriba,
+                    altoPersonaje: altoPersonaje,
+                    porcentajeHueco: porcentajeHuecoAbajo
+                });
+            };
+            img.onerror = function() {
+                callback({ nombre: nombre, error: 'No se pudo cargar la imagen' });
+            };
+            img.src = src;
+        }
+
+        let completadas = 0;
+        const datos = [];
+
+        frames.forEach(function(nombre, index) {
+            const src = R + nombre;
+            const img = document.createElement('img');
+            img.src = src;
+            img.style.maxWidth = '150px';
+            img.style.maxHeight = '150px';
+            preview.appendChild(img);
+
+            analizarImagen(src, nombre, function(resultado) {
+                datos[index] = resultado;
+                completadas++;
+
+                if (completadas === frames.length) {
+                    mostrarResultados();
+                }
+            });
+        });
+
+        function mostrarResultados() {
+            let html = '';
+            let valorRecomendadoFinal = 0;
+
+            datos.forEach(function(d, i) {
+                if (d.error) {
+                    html += '<div class="resultado alerta"><strong>' + d.nombre + ':</strong> ' + d.error + '</div>';
+                    return;
+                }
+
+                const esFinal = (i === datos.length - 1);
+                const clase = esFinal ? 'valor' : '';
+                const etiqueta = esFinal ? '🎯 FOTOGAMA FINAL (el que se queda en el suelo)' : 'Fotograma ' + (i + 1);
+
+                html += '<div class="resultado">';
+                html += '<strong>' + etiqueta + ':</strong> ' + d.nombre + '<br>';
+                html += '📐 Tamaño de la imagen: ' + d.ancho + ' × ' + d.alto + ' píxeles<br>';
+                html += '👤 Alto del personaje (sin huecos): ' + d.altoPersonaje + ' px<br>';
+                html += '⬆️ Hueco transparente arriba: ' + d.huecoArriba + ' px<br>';
+                html += '⬇️ Hueco transparente abajo: <span class="' + (d.huecoAbajo > 0 ? 'alerta' : 'ok') + '">' + d.huecoAbajo + ' px</span><br>';
+                html += '📊 Hueco abajo en porcentaje: ' + d.porcentajeHueco + '%<br>';
+
+                if (esFinal) {
+                    valorRecomendadoFinal = -d.huecoAbajo;
+                    html += '<br>🎯 <strong>VALOR EXACTO PARA ajusteY:</strong> <span class="valor">' + valorRecomendadoFinal + '</span><br>';
+                    html += '<br>📋 <strong>Copia este valor en tu archivo:</strong><br>';
+                    html += '<code style="background:#000;padding:8px;display:block;margin:8px 0;border-radius:4px;">ajusteY: ' + valorRecomendadoFinal + ',</code>';
+                }
+
+                html += '</div>';
+            });
+
+            // Resumen final
+            html += '<div class="resultado" style="border-left-color: #00ff88;">';
+            html += '<h3>✅ Resumen para el motor:</h3>';
+            html += '<p>El motor usa <code>ajusteYAPorcentaje()</code> que convierte el valor a porcentaje de la altura del escenario.</p>';
+            html += '<p>Si el escenario mide, por ejemplo, 400px de alto y el hueco es de ' + datos[datos.length-1].huecoAbajo + 'px:</p>';
+            html += '<p><strong>Valor en píxeles para ajusteY: <span class="valor">' + valorRecomendadoFinal + '</span></strong></p>';
+            html += '<p>El motor lo convertirá automáticamente a porcentaje. No necesitas hacer nada más.</p>';
+            html += '</div>';
+
+            resultados.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
