@@ -109,6 +109,10 @@ function animar(nombre, modo) {
                 // en el ultimo fotograma en lugar de volver a de pie
                 if (anim.terminal) {
                     enSuelo = true;
+                    // AJUSTE 4: bajar el fotograma final si la animacion lo pide
+                    if (anim.ajusteY) {
+                        personaje.style.bottom = 'calc(' + SUELO + '% + ' + anim.ajusteY + 'px)';
+                    }
                     info.textContent = '💀 ' + nombre.toUpperCase() + ' [EN SUELO]';
                     return;
                 }
