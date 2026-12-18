@@ -2,9 +2,10 @@
 // Reglas:
 //   - No se puede activar estando agachado (bucleActivo === 'agachado' o 'bloqueo_agachado').
 //   - No se puede activar estando en el aire (enAire === true).
-//   - Toque corto: una secuencia de pasos hacia atras y vuelve al bucle base.
+//   - Toque corto: una secuencia de pasos hacia atras y vuelve a posicion_inicial.
 //   - Mantener: bucle de caminata hacia atras hasta el borde de la pantalla.
-//   - Toque corto estando en bucle: detiene la caminata.
+//   - Toque corto estando en bucle: detiene la caminata y vuelve a posicion_inicial.
+//   - Siempre vuelve a posicion_inicial al terminar, ignorando bucleRetorno.
 controladores.push({
     anim: 'caminando_atras',
     tipo: 'loop',
@@ -20,13 +21,15 @@ controladores.push({
             info.textContent = '⚠️ No puedes caminar en el aire';
             return;
         }
-        // Si ya esta caminando hacia atras en bucle, detenerlo y volver al bucle base.
+        // Si ya esta caminando hacia atras en bucle, detenerlo y volver a posicion_inicial.
         if (bucleActivo === 'caminando_atras') {
             detenerBucle();
-            setTimeout(function() { activarBucle(bucleRetorno || 'posicion_inicial'); }, 300);
+            bucleRetorno = 'posicion_inicial';
+            setTimeout(function() { activarBucle('posicion_inicial'); }, 300);
             return;
         }
-        // Toque corto: una secuencia de pasos hacia atras.
+        // Toque corto: una secuencia de pasos hacia atras. Siempre vuelve a posicion_inicial.
+        bucleRetorno = 'posicion_inicial';
         // Si esta en bloqueo_de_pie, no detener el bloqueo (se mantiene activo).
         if (bucleActivo && bucleActivo !== 'bloqueo_de_pie') detenerBucle();
         animar('caminando_atras', 'una');
@@ -42,7 +45,8 @@ controladores.push({
             info.textContent = '⚠️ No puedes caminar en el aire';
             return;
         }
-        // Mantener: bucle de caminata hacia atras hasta el borde.
+        // Mantener: bucle de caminata hacia atras hasta el borde. Siempre vuelve a posicion_inicial.
+        bucleRetorno = 'posicion_inicial';
         // Si esta en bloqueo_de_pie, no detener el bloqueo (se mantiene activo).
         if (bucleActivo && bucleActivo !== 'bloqueo_de_pie') detenerBucle();
         activarBucle('caminando_atras');
