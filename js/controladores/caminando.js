@@ -4,10 +4,11 @@
 //   - No se puede activar estando en el aire (enAire === true).
 //   - Toque corto: una secuencia de pasos y vuelve al reposo.
 //   - Mantener: bucle de caminata hasta el borde de la pantalla.
+//   - Toque corto estando en bucle: detiene la caminata.
 controladores.push({
     anim: 'caminando',
     tipo: 'loop',
-    umbral: 700,
+    umbral: 500,
 
     onCorto: function() {
         // Condicion: no puede estar agachado ni en el aire.
