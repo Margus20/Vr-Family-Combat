@@ -16,7 +16,8 @@ const movimientos = [
     'posicion_inicial',
     'agachado',
     'bloqueo_agachado',
-    'bloqueo_de_pie'
+    'bloqueo_de_pie',
+    'caminando'
 ];
 
 // Acciones del sistema que no tienen animacion (boton + controlador)
