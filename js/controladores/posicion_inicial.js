@@ -3,7 +3,7 @@
 controladores.push({
     anim: 'posicion_inicial',
     tipo: 'loop',
-    umbral: 700,
+    umbral: 400,
     onCorto: function() {
         if (bucleActivo === 'posicion_inicial') detenerBucle();
         else animar('posicion_inicial', 'una');
