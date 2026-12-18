@@ -5,6 +5,15 @@ function detenerAnimacion() {
     if (intervaloAnimacion) { clearInterval(intervaloAnimacion); intervaloAnimacion = null; }
 }
 
+// Funcion auxiliar: convierte pixeles a porcentaje segun el ancho del escenario.
+// Esto arregla el "frenado" al final de cada ciclo, porque antes se usaba /10
+// como factor arbitrario y la posicion retrocedia visualmente al reiniciar el ciclo.
+function pixelesAPorcentaje(pixeles) {
+    const escenario = document.getElementById('escenario');
+    const anchoEscenario = escenario.offsetWidth;
+    return (pixeles / anchoEscenario) * 100;
+}
+
 function aplicarVolteo(nombre) {
     const esIzq = (typeof animacionesIzquierda !== 'undefined') && animacionesIzquierda.includes(nombre);
     const debe = (orientacion === 1 && esIzq) || (orientacion === -1 && !esIzq);
@@ -61,9 +70,9 @@ function animar(nombre, modo) {
         frameActual++;
         if (frameActual >= total) {
             if (repetir) {
-                // FIX: acumulamos directamente sobre posicionActual, no sobre 50
+                // FIX: conversion correcta de pixeles a porcentaje
                 if (anim.desplazamiento) {
-                    posicionActual += (anim.desplazamiento / 10) * orientacion;
+                    posicionActual += pixelesAPorcentaje(anim.desplazamiento) * orientacion;
                     posicionActual = Math.max(10, Math.min(90, posicionActual));
                     // Si llego al borde, detener el bucle
                     if (posicionActual <= 10 || posicionActual >= 90) {
@@ -89,8 +98,9 @@ function animar(nombre, modo) {
                 detenerAnimacion();
                 enAire = false;
                 info.textContent = '✓ ' + nombre.toUpperCase() + ' completada';
+                // FIX: conversion correcta de pixeles a porcentaje
                 if (anim.desplazamiento) {
-                    const dPct = (anim.desplazamiento / 10) * orientacion;
+                    const dPct = pixelesAPorcentaje(anim.desplazamiento) * orientacion;
                     posicionActual = Math.max(10, Math.min(90, posicionActual + dPct));
                     personaje.style.left = posicionActual + '%';
                     personaje.style.bottom = SUELO + '%';
