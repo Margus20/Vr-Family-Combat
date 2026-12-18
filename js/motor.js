@@ -110,10 +110,14 @@ function animar(nombre, modo) {
                 // en el ultimo fotograma en lugar de volver a de pie
                 if (anim.terminal) {
                     enSuelo = true;
-                    // AJUSTE 4: bajar el fotograma final si la animacion lo pide
-                    // Usa 'vh' (viewport height) para ser responsivo en cualquier dispositivo
+                    // AJUSTE 4: bajar el fotograma final segun ajusteY.
+                    // ajusteY es PORCENTAJE de la altura real del personaje en pantalla.
+                    // El motor mide personaje.offsetHeight y calcula los pixeles
+                    // exactos para ESTE dispositivo. Asi es responsivo de verdad.
+                    // Valor -12.5 viene del diagnostico: 12.5% de hueco en defeat_04.
                     if (anim.ajusteY) {
-                        personaje.style.bottom = 'calc(' + SUELO + '% + ' + anim.ajusteY + 'vh)';
+                        const bajadaPx = personaje.offsetHeight * (anim.ajusteY / 100);
+                        personaje.style.bottom = 'calc(' + SUELO + '% + ' + bajadaPx + 'px)';
                     }
                     info.textContent = '💀 ' + nombre.toUpperCase() + ' [EN SUELO]';
                     return;
