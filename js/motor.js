@@ -54,17 +54,14 @@ function animar(nombre, modo) {
     if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 0);
     info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase 1/' + total + (repetir ? ' [BUCLE]' : '');
     const intervalo = 1000 / anim.fps;
-    // Acumulador de posicion para bucles con desplazamiento
-    let posAcum = 0;
     intervaloAnimacion = setInterval(function() {
         frameActual++;
         if (frameActual >= total) {
             if (repetir) {
-                // Si tiene desplazamiento, acumulamos la posicion y verificamos el limite
+                // FIX: acumulamos directamente sobre posicionActual, no sobre 50
                 if (anim.desplazamiento) {
-                    posAcum += (anim.desplazamiento / 10) * orientacion;
-                    const nuevaPos = Math.max(10, Math.min(90, 50 + posAcum));
-                    posicionActual = nuevaPos;
+                    posicionActual += (anim.desplazamiento / 10) * orientacion;
+                    posicionActual = Math.max(10, Math.min(90, posicionActual));
                     // Si llego al borde, detener el bucle
                     if (posicionActual <= 10 || posicionActual >= 90) {
                         detenerAnimacion();
