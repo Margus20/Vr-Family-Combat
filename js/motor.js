@@ -59,9 +59,10 @@ function animar(nombre, modo) {
     const repetir = modo === 'bucle' || (modo === 'auto' && anim.loop);
     // Si la animacion tiene elevacion, marcamos que esta en el aire
     if (anim.elevacion) { enAire = true; }
-    // AJUSTE 1: si NO tiene elevacion, aseguramos que pise el suelo
+    // AJUSTE 1: si NO tiene elevacion Y NO es terminal, aseguramos que pise el suelo
     // (arregla interrumpir un salto en el aire: baja y luego anima)
-    if (!anim.elevacion) { personaje.style.bottom = SUELO + '%'; }
+    // EXCLUYE animaciones terminales para que mantengan su propio movimiento vertical
+    if (!anim.elevacion && !anim.terminal) { personaje.style.bottom = SUELO + '%'; }
     personaje.src = anim.frames[0];
     if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 0);
     info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase 1/' + total + (repetir ? ' [BUCLE]' : '');
@@ -110,8 +111,9 @@ function animar(nombre, modo) {
                 if (anim.terminal) {
                     enSuelo = true;
                     // AJUSTE 4: bajar el fotograma final si la animacion lo pide
+                    // Usa 'vh' (viewport height) para ser responsivo en cualquier dispositivo
                     if (anim.ajusteY) {
-                        personaje.style.bottom = 'calc(' + SUELO + '% + ' + anim.ajusteY + 'px)';
+                        personaje.style.bottom = 'calc(' + SUELO + '% + ' + anim.ajusteY + 'vh)';
                     }
                     info.textContent = '💀 ' + nombre.toUpperCase() + ' [EN SUELO]';
                     return;
