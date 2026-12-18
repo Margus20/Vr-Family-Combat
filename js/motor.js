@@ -48,19 +48,46 @@ function animar(nombre, modo) {
     animacionActual = nombre;
     const total = anim.frames.length;
     const repetir = modo === 'bucle' || (modo === 'auto' && anim.loop);
+    // Si la animacion tiene elevacion, marcamos que esta en el aire
+    if (anim.elevacion) { enAire = true; }
     personaje.src = anim.frames[0];
     if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 0);
     info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase 1/' + total + (repetir ? ' [BUCLE]' : '');
     const intervalo = 1000 / anim.fps;
+    // Acumulador de posicion para bucles con desplazamiento
+    let posAcum = 0;
     intervaloAnimacion = setInterval(function() {
         frameActual++;
         if (frameActual >= total) {
             if (repetir) {
+                // Si tiene desplazamiento, acumulamos la posicion y verificamos el limite
+                if (anim.desplazamiento) {
+                    posAcum += (anim.desplazamiento / 10) * orientacion;
+                    const nuevaPos = Math.max(10, Math.min(90, 50 + posAcum));
+                    posicionActual = nuevaPos;
+                    // Si llego al borde, detener el bucle
+                    if (posicionActual <= 10 || posicionActual >= 90) {
+                        detenerAnimacion();
+                        bucleActivo = null;
+                        holdModoActivo = null;
+                        personaje.style.left = posicionActual + '%';
+                        personaje.style.bottom = SUELO + '%';
+                        info.textContent = '⏸ ' + nombre.toUpperCase() + ' en borde';
+                        const btn = document.querySelector('[data-anim="' + nombre + '"]');
+                        if (btn) btn.classList.remove('btn-activo');
+                        setTimeout(function() { activarBucle('posicion_inicial'); }, 400);
+                        return;
+                    }
+                }
                 frameActual = 0;
                 personaje.src = anim.frames[0];
                 info.textContent = '🔁 ' + nombre.toUpperCase() + ' · fase 1/' + total + ' [BUCLE]';
+                if (anim.desplazamiento) {
+                    personaje.style.left = posicionActual + '%';
+                }
             } else {
                 detenerAnimacion();
+                enAire = false;
                 info.textContent = '✓ ' + nombre.toUpperCase() + ' completada';
                 if (anim.desplazamiento) {
                     const dPct = (anim.desplazamiento / 10) * orientacion;
@@ -120,6 +147,7 @@ function detenerBucle() {
     }
     bucleActivo = null;
     holdModoActivo = null;
+    enAire = false;
     detenerAnimacion();
     if (animacionActual && animaciones[animacionActual]) {
         personaje.src = animaciones[animacionActual].frames[animaciones[animacionActual].frames.length - 1];
