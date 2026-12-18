@@ -72,7 +72,7 @@ function animar(nombre, modo) {
                         info.textContent = '⏸ ' + nombre.toUpperCase() + ' en borde';
                         const btn = document.querySelector('[data-anim="' + nombre + '"]');
                         if (btn) btn.classList.remove('btn-activo');
-                        setTimeout(function() { activarBucle('posicion_inicial'); }, 400);
+                        setTimeout(function() { activarBucle(bucleRetorno || 'posicion_inicial'); }, 400);
                         return;
                     }
                 }
@@ -92,7 +92,7 @@ function animar(nombre, modo) {
                     personaje.style.left = posicionActual + '%';
                     personaje.style.bottom = SUELO + '%';
                 }
-                setTimeout(function() { activarBucle('posicion_inicial'); }, 500);
+                setTimeout(function() { activarBucle(bucleRetorno || 'posicion_inicial'); }, 500);
                 return;
             }
         } else {
