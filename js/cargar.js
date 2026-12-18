@@ -20,7 +20,8 @@ const movimientos = [
     'caminando',
     'caminando_atras',
     'corriendo',
-    'derribado_al_suelo'
+    'derribado_al_suelo',
+    'levantandose_del_suelo'
 ];
 
 // Acciones del sistema que no tienen animacion (boton + controlador)
@@ -45,9 +46,15 @@ movimientos.forEach(function(n) {
     document.write('<script src="js/animaciones/' + n + '.js"><\/script>');
 });
 
-// 4. Motor del juego
+// 4. Motor del juego (modularizado en js/motor/)
+// ORDEN IMPORTANTE: utilidades e interfaz primero (son dependencias),
+// luego animacion y estados (las usan), y precarga al final.
 document.write('<script src="js/estado.js"><\/script>');
-document.write('<script src="js/motor.js"><\/script>');
+document.write('<script src="js/motor/utilidades.js"><\/script>');
+document.write('<script src="js/motor/interfaz.js"><\/script>');
+document.write('<script src="js/motor/animacion.js"><\/script>');
+document.write('<script src="js/motor/estados.js"><\/script>');
+document.write('<script src="js/motor/precarga.js"><\/script>');
 
 // 5. Controlador principal
 document.write('<script src="js/controlador.js"><\/script>');
