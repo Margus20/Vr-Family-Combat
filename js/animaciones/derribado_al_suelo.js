@@ -14,5 +14,5 @@ animaciones.derribado_al_suelo = {
     loop: false,
     terminal: true,
     desplazamiento: -40,
-    ajusteY: -80
+    ajusteY: -65
 };
