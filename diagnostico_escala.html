@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico de Escala de Imágenes</title>
+    <style>
+        body { background: #1a1a2e; color: #fff; font-family: Arial, sans-serif; padding: 20px; max-width: 900px; margin: 0 auto; }
+        h1 { color: #ffd700; text-align: center; }
+        .config { background: #16213e; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffd700; }
+        .config code { background: #000; padding: 2px 6px; border-radius: 4px; color: #00ff88; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #16213e; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #0f3460; }
+        th { background: #0f3460; color: #ffd700; }
+        .ok { color: #00ff88; font-weight: bold; }
+        .pequeno { color: #ff6b6b; font-weight: bold; }
+        .grande { color: #ffa500; font-weight: bold; }
+        .preview { width: 50px; height: 50px; object-fit: contain; background: repeating-conic-gradient(#333 0% 25%, #555 0% 50%) 50% / 10px 10px; border: 1px solid #555; }
+        .resumen { background: #0f3460; padding: 15px; border-radius: 8px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>📏 Diagnóstico de Escala de Imágenes</h1>
+    
+    <div class="config">
+        <h3>⚙️ Configuración actual:</h3>
+        <p><strong>Imagen de referencia (100%):</strong> <code id="ref-display"></code></p>
+        <p><strong>Carpetas a analizar:</strong> <span id="carpetas-display"></span></p>
+        <p style="font-size: 0.9em; color: #aaa;">Para cambiar la referencia o las carpetas, edita las variables <code>referencia</code> y <code>carpetas</code> al inicio del script en este archivo.</p>
+    </div>
+
+    <div id="resultados"></div>
+
+    <div class="resumen">
+        <h3>📋 Cómo interpretar los resultados:</h3>
+        <ul>
+            <li><span class="ok">Escala 90% - 110%</span>: La imagen tiene un tamaño aceptable. No requiere cambios urgentes.</li>
+            <li><span class="pequeno">Escala &lt; 90%</span>: El personaje se ve <strong>más pequeño</strong> que la referencia. Debes regenerarla o escalarla hacia arriba.</li>
+            <li><span class="grande">Escala &gt; 110%</span>: El personaje se ve <strong>más grande</strong> que la referencia. Debes regenerarla o escalarla hacia abajo.</li>
+        </ul>
+        <p><strong>Nota:</strong> La escala se calcula basada en el <strong>alto</strong> del personaje, que es lo más crítico para que los pies toquen el suelo correctamente.</p>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN: Edita estas variables
+        // ==========================================
+        
+        // Imagen de referencia (la que consideras el tamaño correcto, 100%)
+        // Generalmente es la posición inicial de pie.
+        const referencia = 'img/marcos_tulio/posicion_inicial/01.png';
+        
+        // Lista de carpetas a analizar. 
+        // El script buscará la PRIMERA imagen que encuentre en cada carpeta (orden alfabético).
+        const carpetas = [
+            'posicion_inicial',
+            'agachado',
+            'bloqueo_agachado',
+            'bloqueo_de_pie',
+            'caminando',
+            'caminando_atras',
+            'corriendo',
+            'derribado_al_suelo',
+            'levantandose_del_suelo'
+        ];
+
+        // ==========================================
+        // FIN DE CONFIGURACIÓN
+        // ==========================================
+
+        document.getElementById('ref-display').textContent = referencia;
+        document.getElementById('carpetas-display').textContent = carpetas.join(', ');
+
+        const resultadosDiv = document.getElementById('resultados');
+        let html = '<table><thead><tr><th>Carpeta</th><th>Imagen</th><th>Vista</th><th>Ancho</th><th>Alto</th><th>Escala (Alto)</th><th>Estado</th></tr></thead><tbody>';
+
+        function medirImagen(src) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const datos = ctx.getImageData(0, 0, img.width, img.height).data;
+                    
+                    let minX = img.width, maxX = 0, minY = img.height, maxY = 0;
+                    let encontrado = false;
+
+                    for (let y = 0; y < img.height; y++) {
+                        for (let x = 0; x < img.width; x++) {
+                            const alpha = datos[(y * img.width + x) * 4 + 3];
+                            if (alpha > 10) { // Píxel visible
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                                encontrado = true;
+                            }
+                        }
+                    }
+
+                    if (encontrado) {
+                        resolve({ ancho: maxX - minX, alto: maxY - minY, exito: true });
+                    } else {
+                        resolve({ exito: false });
+                    }
+                };
+                img.onerror = () => resolve({ exito: false });
+                img.src = src;
+            });
+        }
+
+        async function obtenerPrimeraImagen(carpeta) {
+            // Intenta con nombres comunes
+            const nombres = ['01.png', '00.png', 'defeat_01.png'];
+            for (let nombre of nombres) {
+                const src = `img/marcos_tulio/${carpeta}/${nombre}`;
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                await new Promise(resolve => {
+                    img.onload = () => resolve(src);
+                    img.onerror = () => resolve(null);
+                    img.src = src;
+                });
+                if (img.complete && img.naturalWidth > 0) return src;
+            }
+            return null;
+        }
+
+        async function ejecutarDiagnostico() {
+            const refMedida = await medirImagen(referencia);
+            if (!refMedida.exito) {
+                resultadosDiv.innerHTML = '<p style="color:red;">❌ No se pudo cargar la imagen de referencia. Revisa la ruta.</p>';
+                return;
+            }
+
+            const refAlto = refMedida.alto;
+            html += `<tr style="background:#0f3460;"><td colspan="7"><strong>🎯 REFERENCIA:</strong> Alto = ${refAlto}px (100%)</td></tr>`;
+
+            for (let carpeta of carpetas) {
+                const src = await obtenerPrimeraImagen(carpeta);
+                if (!src) {
+                    html += `<tr><td>${carpeta}</td><td colspan="6" style="color:red;">No se encontró imagen</td></tr>`;
+                    continue;
+                }
+
+                const medida = await medirImagen(src);
+                if (!medida.exito) {
+                    html += `<tr><td>${carpeta}</td><td colspan="6" style="color:red;">Error al medir</td></tr>`;
+                    continue;
+                }
+
+                const escala = (medida.alto / refAlto) * 100;
+                let claseEstado = 'ok';
+                let textoEstado = '✅ Bien';
+                
+                if (escala < 90) { claseEstado = 'pequeno'; textoEstado = '⚠️ Muy pequeño'; }
+                else if (escala > 110) { claseEstado = 'grande'; textoEstado = '⚠️ Muy grande'; }
+
+                const nombreArchivo = src.split('/').pop();
+                html += `<tr>
+                    <td>${carpeta}</td>
+                    <td>${nombreArchivo}</td>
+                    <td><img src="${src}" class="preview"></td>
+                    <td>${medida.ancho}px</td>
+                    <td>${medida.alto}px</td>
+                    <td class="${claseEstado}">${escala.toFixed(1)}%</td>
+                    <td class="${claseEstado}">${textoEstado}</td>
+                </tr>`;
+            }
+
+            html += '</tbody></table>';
+            resultadosDiv.innerHTML = html;
+        }
+
+        ejecutarDiagnostico();
+    </script>
+</body>
+</html>
