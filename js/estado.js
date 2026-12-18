@@ -9,3 +9,4 @@ let frameActual = 0;
 let intervaloAnimacion = null;
 let bucleActivo = null;
 let holdModoActivo = null;
+let enAire = false;
