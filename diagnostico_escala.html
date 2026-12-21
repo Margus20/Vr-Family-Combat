@@ -3,184 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diagnóstico de Escala de Imágenes</title>
+    <title>Diagnóstico de Escala y Cabeza</title>
     <style>
-        body { background: #1a1a2e; color: #fff; font-family: Arial, sans-serif; padding: 20px; max-width: 950px; margin: 0 auto; }
+        body { background: #1a1a2e; color: #fff; font-family: Arial, sans-serif; padding: 20px; max-width: 980px; margin: 0 auto; }
         h1 { color: #ffd700; text-align: center; }
         .config { background: #16213e; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffd700; }
         .config code { background: #000; padding: 2px 6px; border-radius: 4px; color: #00ff88; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #16213e; border-radius: 8px; overflow: hidden; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #0f3460; font-size: 0.9em; }
+        th, td { padding: 9px; text-align: left; border-bottom: 1px solid #0f3460; font-size: 0.85em; }
         th { background: #0f3460; color: #ffd700; }
         .ok { color: #00ff88; font-weight: bold; }
-        .pequeno { color: #ff6b6b; font-weight: bold; }
-        .grande { color: #ffa500; font-weight: bold; }
-        .preview { width: 45px; height: 60px; object-fit: contain; background: repeating-conic-gradient(#333 0% 25%, #555 0% 50%) 50% / 10px 10px; border: 1px solid #555; }
+        .mal { color: #ff6b6b; font-weight: bold; }
+        .horiz { color: #aaa; }
+        .preview { width: 42px; height: 56px; object-fit: contain; background: repeating-conic-gradient(#333 0% 25%, #555 0% 50%) 50% / 10px 10px; border: 1px solid #555; }
         .resumen { background: #0f3460; padding: 15px; border-radius: 8px; margin-top: 20px; }
-        .ref { background: #0a2a4a; }
         .fila-ref td { color: #ffd700; font-weight: bold; }
         #estado { text-align: center; padding: 20px; color: #aaa; }
         button { background: #ffd700; color: #000; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 10px auto; display: block; }
     </style>
 </head>
 <body>
-    <h1>📏 Diagnóstico de Escala de Imágenes</h1>
+    <h1>📐 Diagnóstico de Cabeza y Factor de Escala</h1>
 
     <div class="config">
-        <h3>⚙️ Configuración:</h3>
-        <p><strong>Referencia (100%):</strong> el primer fotograma de <code>posicion_inicial</code> (personaje de pie).</p>
-        <p><strong>Métrica principal:</strong> <code>ÁREA</code> de píxeles del personaje (masa corporal). Es la métrica honesta porque un cuerpo acostado mide poco alto por la pose, no por defecto, pero su área debe mantenerse estable.</p>
-        <p><strong>Secundaria:</strong> alto y ancho del recuadro del personaje, para entender la pose.</p>
-        <p style="font-size: 0.9em; color: #aaa;">La herramienta lee los nombres reales de cada archivo desde GitHub, así que funciona con cualquier prefijo (idle, crouch, defeat, números, etc.).</p>
+        <h3>⚙️ Qué hace:</h3>
+        <p>Mide el <strong>ancho de la cabeza</strong> (la parte más alta del personaje) de cada imagen y lo compara con la cabeza de la referencia de pie. El <code>Factor</code> es el número que el motor aplicaría para igualar todas las cabezas. Si el factor es <span class="ok">0.9 a 1.1</span>, la imagen está bien de escala. Si está muy lejos, la IA la dibujó más grande o más pequeña.</p>
+        <p>Las poses <span class="horiz">acostadas</span> (más anchas que altas) se marcan como "no normalizar", porque su cabeza no está arriba y no necesitan corrección de escala.</p>
     </div>
 
     <button onclick="ejecutarDiagnostico()">🔄 Volver a analizar</button>
-    <div id="estado">Analizando imágenes...</div>
+    <div id="estado">Analizando...</div>
     <div id="resultados"></div>
 
     <div class="resumen">
-        <h3>📋 Cómo leer los resultados:</h3>
-        <p>La columna <strong>ÁREA</strong> es la clave. Si está entre <span class="ok">85% y 115%</span>, la talla del personaje en esa imagen es correcta para su pose. Si sale <span class="pequeno">por debajo de 85%</span>, el personaje fue dibujado más pequeño de lo que debe (regenera esa imagen pidiendo la misma talla que la referencia). Si sale <span class="grande">por encima de 115%</span>, fue dibujado más grande (regenera o escala hacia abajo).</p>
-        <p>Compara también las imágenes <strong>dentro de una misma animación</strong>: los fotogramas de una secuencia deben tener áreas parecidas entre sí. Si un fotograma de caminando salta de 100% a 70%, esa imagen está mal y rompe la fluidez.</p>
-        <p>Nota: la columna ALTO sí baja en poses agachadas o acostadas, y eso es normal por la pose, no un defecto. Por eso mandamos el ÁREA.</p>
+        <h3>📋 Cómo leerlo:</h3>
+        <p>Revisa la columna <strong>Factor</strong>. En las imágenes de pie, caminando y corriendo debería salir cerca de 1.0. Si <strong>defeat_02 de levantarse</strong> sale con un factor bajo (ej. 0.65) significa que está dibujada grande y el motor la encogería a 0.65. Si <strong>caminando 01 y 04</strong> salen con factor alto (ej. 1.2) el motor las agrandaría.</p>
+        <p>Si ves alguna imagen de pie con un factor raro porque tiene los brazos por encima de la cabeza, anótala: esa sería la única excepción a declarar manualmente. El resto se arregla solo.</p>
     </div>
 
     <script>
-        // ==========================================
-        // CONFIGURACIÓN
-        // ==========================================
         const REPO = 'Margus20/Vr-Family-Combat';
         const BASE = 'img/marcos_tulio/';
         const CARPETAS = [
-            'posicion_inicial',
-            'agachado',
-            'bloqueo_agachado',
-            'bloqueo_de_pie',
-            'caminando',
-            'caminando_atras',
-            'corriendo',
-            'derribado_al_suelo',
-            'levantandose_del_suelo'
+            'posicion_inicial','agachado','bloqueo_agachado','bloqueo_de_pie',
+            'caminando','caminando_atras','corriendo','derribado_al_suelo','levantandose_del_suelo'
         ];
         const CARPETA_REF = 'posicion_inicial';
-        const MIN_OK = 85;
-        const MAX_OK = 115;
 
-        // ==========================================
-        // LECTURA DE ARCHIVOS REALES DESDE GITHUB
-        // ==========================================
         async function listarPngs(carpeta) {
-            const url = 'https://api.github.com/repos/' + REPO + '/contents/' + BASE + carpeta;
-            const resp = await fetch(url);
+            const resp = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + BASE + carpeta);
             if (!resp.ok) throw new Error('HTTP ' + resp.status + ' en ' + carpeta);
-            const datos = await resp.json();
-            return datos
-                .filter(function(f) { return f.type === 'file' && f.name.toLowerCase().endsWith('.png'); })
-                .map(function(f) { return f.name; })
-                .sort();
+            return (await resp.json())
+                .filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.png'))
+                .map(f => f.name).sort();
         }
 
-        // ==========================================
-        // MEDICIÓN DE UN PNG (bounding box + área)
-        // ==========================================
-        function medirImagen(src) {
-            return new Promise(function(resolve) {
+        function medir(src) {
+            return new Promise(resolve => {
                 const img = new Image();
-                // Sin crossOrigin: las imágenes son mismo dominio (GitHub Pages),
-                // así el canvas no se ensucia y getImageData funciona.
-                img.onload = function() {
-                    try {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = img.width;
-                        canvas.height = img.height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0);
-                        const datos = ctx.getImageData(0, 0, img.width, img.height).data;
-                        let minX = img.width, maxX = 0, minY = img.height, maxY = 0, area = 0;
-                        for (let y = 0; y < img.height; y++) {
-                            for (let x = 0; x < img.width; x++) {
-                                const alpha = datos[(y * img.width + x) * 4 + 3];
-                                if (alpha > 10) {
-                                    area++;
-                                    if (x < minX) minX = x;
-                                    if (x > maxX) maxX = x;
-                                    if (y < minY) minY = y;
-                                    if (y > maxY) maxY = y;
-                                }
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    c.width = img.width; c.height = img.height;
+                    const ctx = c.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const d = ctx.getImageData(0, 0, img.width, img.height).data;
+                    let minX = img.width, maxX = 0, minY = img.height, maxY = 0, area = 0;
+                    for (let y = 0; y < img.height; y++) {
+                        for (let x = 0; x < img.width; x++) {
+                            if (d[(y * img.width + x) * 4 + 3] > 10) {
+                                area++;
+                                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                                if (y < minY) minY = y; if (y > maxY) maxY = y;
                             }
                         }
-                        if (area === 0) { resolve({ error: 'imagen vacía' }); return; }
-                        resolve({ ancho: maxX - minX, alto: maxY - minY, area: area });
-                    } catch (e) {
-                        resolve({ error: 'canvas bloqueado: ' + e.message });
                     }
+                    if (area === 0) { resolve({ error: 'vacia' }); return; }
+                    const altoBB = maxY - minY, anchoBB = maxX - minX;
+                    // Franja de la coronilla: primeras filas del bounding box
+                    const franja = Math.max(6, Math.round(altoBB * 0.10));
+                    let hMinX = img.width, hMaxX = 0;
+                    for (let y = minY; y < Math.min(img.height, minY + franja); y++) {
+                        for (let x = 0; x < img.width; x++) {
+                            if (d[(y * img.width + x) * 4 + 3] > 10) {
+                                if (x < hMinX) hMinX = x; if (x > hMaxX) hMaxX = x;
+                            }
+                        }
+                    }
+                    const anchoCabeza = hMaxX - hMinX;
+                    const horizontal = anchoBB > altoBB * 1.4; // pose acostada
+                    resolve({ anchoBB, altoBB, area, anchoCabeza, horizontal });
                 };
-                img.onerror = function() { resolve({ error: 'no cargó (404 o ruta)' }); };
+                img.onerror = () => resolve({ error: 'no cargó' });
                 img.src = src;
             });
         }
 
-        // ==========================================
-        // EJECUCIÓN
-        // ==========================================
         async function ejecutarDiagnostico() {
             const estado = document.getElementById('estado');
-            const resultados = document.getElementById('resultados');
-            estado.textContent = '🔎 Leyendo listas de archivos de GitHub...';
-            resultados.innerHTML = '';
-
-            let refAlto = 0, refAncho = 0, refArea = 0;
+            const out = document.getElementById('resultados');
+            estado.textContent = '🔎 Leyendo GitHub...'; out.innerHTML = '';
             let html = '';
-
             try {
-                // 1. Obtener la referencia real
                 const refFiles = await listarPngs(CARPETA_REF);
-                if (refFiles.length === 0) throw new Error('No hay PNG en ' + CARPETA_REF);
-                const refSrc = BASE + CARPETA_REF + '/' + refFiles[0];
-                const ref = await medirImagen(refSrc);
-                if (ref.error) throw new Error('Referencia no medible: ' + ref.error);
-                refAlto = ref.alto; refAncho = ref.ancho; refArea = ref.area;
-
-                html += '<table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Vista</th><th>Ancho</th><th>Alto</th><th>ÁREA %</th><th>Estado</th></tr></thead><tbody>';
-                html += '<tr class="fila-ref"><td>REFERENCIA</td><td>' + refFiles[0] + '</td><td><img src="' + refSrc + '" class="preview"></td><td>' + refAncho + 'px</td><td>' + refAlto + 'px</td><td class="ok">100.0%</td><td class="ok">🎯 base</td></tr>';
-
-                // 2. Analizar todas las carpetas, todos sus fotogramas
-                for (let c = 0; c < CARPETAS.length; c++) {
-                    const carpeta = CARPETAS[c];
-                    estado.textContent = '🔎 Analizando ' + carpeta + ' (' + (c + 1) + '/' + CARPETAS.length + ')...';
+                const ref = await medir(BASE + CARPETA_REF + '/' + refFiles[0]);
+                if (ref.error) throw new Error('Ref no medible');
+                const cabRef = ref.anchoCabeza;
+                html += '<table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Vista</th><th>Cabeza px</th><th>Factor</th><th>Acción</th></tr></thead><tbody>';
+                html += '<tr class="fila-ref"><td>REFERENCIA</td><td>' + refFiles[0] + '</td><td><img class="preview" src="' + BASE + CARPETA_REF + '/' + refFiles[0] + '"></td><td>' + cabRef + '</td><td>1.00</td><td>base</td></tr>';
+                for (const carpeta of CARPETAS) {
+                    estado.textContent = '🔎 ' + carpeta;
                     let files;
                     try { files = await listarPngs(carpeta); }
-                    catch (e) {
-                        html += '<tr><td colspan="7" style="color:#ff6b6b;">⚠️ ' + carpeta + ': ' + e.message + '</td></tr>';
-                        continue;
-                    }
-                    if (files.length === 0) {
-                        html += '<tr><td colspan="7" style="color:#ff6b6b;">⚠️ ' + carpeta + ': sin PNG</td></tr>';
-                        continue;
-                    }
-                    for (let f = 0; f < files.length; f++) {
-                        const nombre = files[f];
-                        const src = BASE + carpeta + '/' + nombre;
-                        const m = await medirImagen(src);
-                        if (m.error) {
-                            html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td colspan="5" style="color:#ff6b6b;">' + m.error + '</td></tr>';
+                    catch (e) { html += '<tr><td colspan="6" style="color:#ff6b6b;">⚠️ ' + carpeta + ': ' + e.message + '</td></tr>'; continue; }
+                    for (const nombre of files) {
+                        const m = await medir(BASE + carpeta + '/' + nombre);
+                        if (m.error) { html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td colspan="4" style="color:#ff6b6b;">' + m.error + '</td></tr>'; continue; }
+                        if (m.horizontal) {
+                            html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img class="preview" src="' + BASE + carpeta + '/' + nombre + '"></td><td class="horiz">acostada</td><td class="horiz">—</td><td class="horiz">no normalizar</td></tr>';
                             continue;
                         }
-                        const escala = (m.area / refArea) * 100;
-                        let clase = 'ok', texto = '✅ Bien';
-                        if (escala < MIN_OK) { clase = 'pequeno'; texto = '⚠️ Pequeño'; }
-                        else if (escala > MAX_OK) { clase = 'grande'; texto = '⚠️ Grande'; }
-                        html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img src="' + src + '" class="preview"></td><td>' + m.ancho + 'px</td><td>' + m.alto + 'px</td><td class="' + clase + '">' + escala.toFixed(1) + '%</td><td class="' + clase + '">' + texto + '</td></tr>';
+                        const factor = cabRef / m.anchoCabeza;
+                        const ok = factor >= 0.9 && factor <= 1.1;
+                        html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img class="preview" src="' + BASE + carpeta + '/' + nombre + '"></td><td>' + m.anchoCabeza + '</td><td class="' + (ok ? 'ok' : 'mal') + '">' + factor.toFixed(2) + '</td><td class="' + (ok ? 'ok' : 'mal') + '">' + (ok ? '✅ bien' : '🔧 corregir') + '</td></tr>';
                     }
                 }
                 html += '</tbody></table>';
-                resultados.innerHTML = html;
-                estado.textContent = '✅ Listo. Revisa la columna ÁREA %.';
+                out.innerHTML = html;
+                estado.textContent = '✅ Listo. Revisa la columna Factor.';
             } catch (e) {
-                estado.innerHTML = '❌ ' + e.message + '<br><small>Si dice 403, se agotó el límite de la API de GitHub (60 por hora). Espera una hora y recarga.</small>';
+                estado.innerHTML = '❌ ' + e.message + '<br><small>Si dice 403, espera una hora (límite de la API de GitHub).</small>';
             }
         }
-
         ejecutarDiagnostico();
     </script>
 </body>
