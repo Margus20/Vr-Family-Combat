@@ -23,7 +23,7 @@ function aplicarVolteo(nombre) {
 function aplicarDesplazamiento(anim, p) {
     if (!anim.desplazamiento && !anim.elevacion) return;
     const d = (anim.desplazamiento || 0) * p * orientacion;
-    const e = (anim.elevacion || 0) * 4 * p * (1 - p);
+    const e = (anim.elevacion || 0) * Math.sin(Math.PI * p);
     personaje.style.left = 'calc(' + posicionActual + '% + ' + d + 'px)';
     personaje.style.bottom = 'calc(' + SUELO + '% + ' + e + 'px)';
 }
