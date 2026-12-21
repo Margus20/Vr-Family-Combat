@@ -48,10 +48,12 @@ movimientos.forEach(function(n) {
 
 // 4. Motor del juego (modularizado en js/motor/)
 // ORDEN IMPORTANTE: utilidades e interfaz primero (son dependencias),
-// luego animacion y estados (las usan), y precarga al final.
+// luego normalizador (necesita utilidades), luego animacion y estados (las usan),
+// y precarga al final.
 document.write('<script src="js/estado.js"><\/script>');
 document.write('<script src="js/motor/utilidades.js"><\/script>');
 document.write('<script src="js/motor/interfaz.js"><\/script>');
+document.write('<script src="js/motor/normalizador.js"><\/script>');
 document.write('<script src="js/motor/animacion.js"><\/script>');
 document.write('<script src="js/motor/estados.js"><\/script>');
 document.write('<script src="js/motor/precarga.js"><\/script>');
