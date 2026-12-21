@@ -1,6 +1,4 @@
 // Animaciones del golpe derecho: variantes por postura.
-// Solo la variante DE PIE tiene secuencia completa hoy (5 fotogramas).
-// Agachado y aire quedan sin registrar -> el boton no hace nada en esas posturas.
 
 animaciones.golpe_derecho_de_pie = {
     frames: [
@@ -14,7 +12,7 @@ animaciones.golpe_derecho_de_pie = {
     loop: false
 };
 
-// Variante AGACHADO: cuando crees la carpeta, descomenta y agrega los fotogramas.
+// Variante AGACHADO: cuando crees la carpeta, descomenta.
 // animaciones.golpe_derecho_agachado = {
 //     frames: [
 //         R + 'golpe_derecho_agachado/01.png',
@@ -25,5 +23,11 @@ animaciones.golpe_derecho_de_pie = {
 //     loop: false
 // };
 
-// Variante AIRE: requiere el modulo overlay (siguiente paso).
-// animaciones.golpe_derecho_aire = { ... };
+// Variante AIRE: usa overlay para no romper la parabola del salto.
+animaciones.golpe_derecho_aire = {
+    frames: [
+        R + 'golpe_derecho_enel_aire/01.png'
+    ],
+    fps: 14,
+    loop: false
+};
