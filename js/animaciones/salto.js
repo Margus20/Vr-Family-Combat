@@ -11,5 +11,5 @@ animaciones.salto = {
     ],
     fps: 8,
     loop: false,
-    elevacion: 180
+    elevacion: 100
 };
