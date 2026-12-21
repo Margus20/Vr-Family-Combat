@@ -17,7 +17,7 @@ const movimientos = [
 const acciones = ['girar'];
 
 // Golpes con variantes por postura
-const golpes = ['golpe_derecho'];
+const golpes = ['golpe_derecho', 'golpe_izquierdo'];
 
 const conBoton = movimientos.concat(acciones).concat(golpes);
 
