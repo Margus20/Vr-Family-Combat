@@ -5,37 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diagnóstico Completo: Escala y Proporciones</title>
     <style>
-        body { background: #1a1a2e; color: #fff; font-family: Arial, sans-serif; padding: 20px; max-width: 1100px; margin: 0 auto; }
+        body { background: #1a1a2e; color: #fff; font-family: Arial, sans-serif; padding: 20px; max-width: 1150px; margin: 0 auto; }
         h1 { color: #ffd700; text-align: center; }
         .config { background: #16213e; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffd700; }
         .config code { background: #000; padding: 2px 6px; border-radius: 4px; color: #00ff88; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #16213e; border-radius: 8px; overflow: hidden; }
-        th, td { padding: 8px; text-align: left; border-bottom: 1px solid #0f3460; font-size: 0.8em; }
+        th, td { padding: 8px; text-align: left; border-bottom: 1px solid #0f3460; font-size: 0.82em; }
         th { background: #0f3460; color: #ffd700; }
         .ok { color: #00ff88; font-weight: bold; }
         .mal { color: #ff6b6b; font-weight: bold; }
+        .info { color: #aaa; }
         .preview { width: 40px; height: 50px; object-fit: contain; background: repeating-conic-gradient(#333 0% 25%, #555 0% 50%) 50% / 10px 10px; border: 1px solid #555; }
         .resumen { background: #0f3460; padding: 15px; border-radius: 8px; margin-top: 20px; }
         .fila-ref td { color: #ffd700; font-weight: bold; }
         #estado { text-align: center; padding: 20px; color: #aaa; }
         button { background: #ffd700; color: #000; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 10px auto; display: block; }
-        .prop-ok { color: #00ff88; }
-        .prop-mal { color: #ff6b6b; }
     </style>
 </head>
 <body>
     <h1>📐 Diagnóstico Completo: Escala y Proporciones</h1>
 
     <div class="config">
-        <h3>⚙️ Qué mide:</h3>
-        <p><strong>1. Factor de cabeza:</strong> compara el ancho de la cabeza con la referencia de pie. Si es 0.9-1.1, la escala está bien.</p>
-        <p><strong>2. Proporciones de pose:</strong> compara alto y ancho del bounding box con los valores esperados para cada tipo de pose.</p>
-        <ul>
-            <li><strong>De pie:</strong> alto 100%, ancho 100% (referencia).</li>
-            <li><strong>Agachado:</strong> alto ~60%, ancho ~120% (más bajo, un poco más ancho).</li>
-            <li><strong>Acostado:</strong> alto ~30%, ancho ~200% (muy bajo, muy ancho).</li>
-        </ul>
-        <p>Si una imagen sale con proporciones fuera de rango, la pose está mal dibujada (ej. un agachado que mide 90% de alto en vez de 60%).</p>
+        <h3>⚙️ Qué mide ahora (corregido):</h3>
+        <p><strong>Pose por ALTO:</strong> se clasifica mirando el alto relativo a la referencia de pie (>=75% de_pie, 45-75% agachado, <45% acostado). El ancho ya NO confunde la clasificación.</p>
+        <p><strong>Factor de cabeza:</strong> escala que aplicaría el motor. Verde si 0.9-1.1. Si sale <0.5 y no es acostada, se marca "brazos arriba" (medición no fiable, revisar manual).</p>
+        <p><strong>Proporciones:</strong> se valida solo el ALTO contra lo esperado de la pose. El ANCHO es informativo (varía al abrir piernas al caminar/correr, eso no es defecto).</p>
     </div>
 
     <button onclick="ejecutarDiagnostico()">🔄 Volver a analizar</button>
@@ -44,7 +38,8 @@
 
     <div class="resumen">
         <h3>📋 Cómo leerlo:</h3>
-        <p>Revisa las columnas <strong>Factor</strong> (escala) y <strong>Proporciones</strong> (pose). Si ambas están en verde, la imagen está perfecta. Si Factor está rojo, la escala está mal (regenera o escala). Si Proporciones está rojo, la pose está mal dibujada (regenera pidiendo las proporciones correctas).</p>
+        <p>Columna <strong>Estado</strong>: verde = imagen correcta. Rojo = defecto real de escala (regenerar o escalar). Naranja "brazos arriba" = el factor no es fiable, revisar a ojo. Las poses acostadas del derribado se marcan "no normalizar" porque su cabeza no está arriba.</p>
+        <p>El único defecto real de escala que ya conocemos es <strong>levantandose_del_suelo/defeat_02.png</strong> (inflada). Confirma que sale en rojo ahí.</p>
     </div>
 
     <script>
@@ -56,18 +51,17 @@
         ];
         const CARPETA_REF = 'posicion_inicial';
 
-        // Proporciones esperadas según el tipo de pose (relativo a la referencia de pie)
-        const POSE_ESPERADA = {
-            'de_pie': { alto: 1.0, ancho: 1.0, tolerancia: 0.15 },
-            'agachado': { alto: 0.6, ancho: 1.2, tolerancia: 0.2 },
-            'acostado': { alto: 0.3, ancho: 2.0, tolerancia: 0.3 }
+        // Expectativa de ALTO por pose (relativo a referencia de pie) y tolerancia
+        const ESP_ALTO = {
+            'de_pie':   { val: 1.00, tol: 0.18 },
+            'agachado': { val: 0.60, tol: 0.18 },
+            'acostado': { val: 0.25, tol: 0.18 }
         };
 
-        // Clasificación automática de pose según relación alto/ancho
-        function clasificarPose(alto, ancho) {
-            const relacion = ancho / alto;
-            if (relacion > 1.5) return 'acostado';
-            if (alto < ancho * 0.8) return 'agachado';
+        // Clasificar pose por ALTO relativo (robusto, no lo confunde el ancho)
+        function clasificarPorAlto(altoRel) {
+            if (altoRel < 0.45) return 'acostado';
+            if (altoRel < 0.75) return 'agachado';
             return 'de_pie';
         }
 
@@ -109,9 +103,7 @@
                             }
                         }
                     }
-                    const anchoCabeza = hMaxX - hMinX;
-                    const pose = clasificarPose(altoBB, anchoBB);
-                    resolve({ altoBB, anchoBB, area, anchoCabeza, pose });
+                    resolve({ altoBB, anchoBB, area, anchoCabeza: hMaxX - hMinX });
                 };
                 img.onerror = () => resolve({ error: 'no cargó' });
                 img.src = src;
@@ -130,38 +122,50 @@
                 const cabRef = ref.anchoCabeza;
                 const altoRef = ref.altoBB, anchoRef = ref.anchoBB;
 
-                html += '<table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Vista</th><th>Alto</th><th>Ancho</th><th>Cabeza</th><th>Factor</th><th>Pose</th><th>Proporciones</th></tr></thead><tbody>';
-                html += '<tr class="fila-ref"><td>REFERENCIA</td><td>' + refFiles[0] + '</td><td><img class="preview" src="' + BASE + CARPETA_REF + '/' + refFiles[0] + '"></td><td>' + altoRef + '</td><td>' + anchoRef + '</td><td>' + cabRef + '</td><td>1.00</td><td>de_pie</td><td>base</td></tr>';
+                html += '<table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Vista</th><th>Alto px</th><th>Alto%</th><th>Ancho px</th><th>Ancho%</th><th>Cabeza</th><th>Factor</th><th>Pose</th><th>Estado</th></tr></thead><tbody>';
+                html += '<tr class="fila-ref"><td>REFERENCIA</td><td>' + refFiles[0] + '</td><td><img class="preview" src="' + BASE + CARPETA_REF + '/' + refFiles[0] + '"></td><td>' + altoRef + '</td><td>100%</td><td>' + anchoRef + '</td><td>100%</td><td>' + cabRef + '</td><td>1.00</td><td>de_pie</td><td>base</td></tr>';
 
                 for (const carpeta of CARPETAS) {
                     estado.textContent = '🔎 ' + carpeta;
                     let files;
                     try { files = await listarPngs(carpeta); }
-                    catch (e) { html += '<tr><td colspan="9" style="color:#ff6b6b;">⚠️ ' + carpeta + ': ' + e.message + '</td></tr>'; continue; }
+                    catch (e) { html += '<tr><td colspan="11" style="color:#ff6b6b;">⚠️ ' + carpeta + ': ' + e.message + '</td></tr>'; continue; }
                     for (const nombre of files) {
                         const m = await medir(BASE + carpeta + '/' + nombre);
-                        if (m.error) { html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td colspan="7" style="color:#ff6b6b;">' + m.error + '</td></tr>'; continue; }
+                        if (m.error) { html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td colspan="9" style="color:#ff6b6b;">' + m.error + '</td></tr>'; continue; }
 
-                        const factor = cabRef / m.anchoCabeza;
-                        const factorOk = factor >= 0.9 && factor <= 1.1;
-
-                        // Validar proporciones según la pose detectada
-                        const esperada = POSE_ESPERADA[m.pose];
                         const altoRel = m.altoBB / altoRef;
                         const anchoRel = m.anchoBB / anchoRef;
-                        const altoOk = Math.abs(altoRel - esperada.alto) < esperada.tolerancia;
-                        const anchoOk = Math.abs(anchoRel - esperada.ancho) < esperada.tolerancia;
-                        const propOk = altoOk && anchoOk;
+                        const pose = clasificarPorAlto(altoRel);
+                        const factor = cabRef / m.anchoCabeza;
 
-                        const propText = (altoOk ? '✅' : '❌') + ' alto ' + (altoRel * 100).toFixed(0) + '% / ' +
-                                        (anchoOk ? '✅' : '❌') + ' ancho ' + (anchoRel * 100).toFixed(0) + '%';
+                        // ¿Brazos arriba? (factor muy bajo y no acostada = medición de cabeza contaminada)
+                        const brazosArriba = (factor < 0.5 && pose !== 'acostado');
+                        // ¿Acostada? no normalizar escala
+                        const acostada = (pose === 'acostado');
 
-                        html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img class="preview" src="' + BASE + carpeta + '/' + nombre + '"></td><td>' + m.altoBB + '</td><td>' + m.anchoBB + '</td><td>' + m.anchoCabeza + '</td><td class="' + (factorOk ? 'ok' : 'mal') + '">' + factor.toFixed(2) + '</td><td>' + m.pose + '</td><td class="' + (propOk ? 'prop-ok' : 'prop-mal') + '">' + propText + '</td></tr>';
+                        // Validar ALTO contra lo esperado de la pose
+                        const esp = ESP_ALTO[pose];
+                        const altoOk = Math.abs(altoRel - esp.val) <= esp.tol;
+
+                        // Factor válido solo si no es brazos arriba ni acostada
+                        let estadoTxt, estadoClase;
+                        if (acostada) { estadoTxt = '➖ no normalizar'; estadoClase = 'info'; }
+                        else if (brazosArriba) { estadoTxt = '⚠️ brazos arriba'; estadoClase = 'info'; }
+                        else if (!altoOk) { estadoTxt = '❌ pose mal'; estadoClase = 'mal'; }
+                        else if (factor >= 0.9 && factor <= 1.1) { estadoTxt = '✅ bien'; estadoClase = 'ok'; }
+                        else if (factor > 1.1) { estadoTxt = '🔧 escalar abajo'; estadoClase = 'mal'; }
+                        else { estadoTxt = '🔧 escalar arriba'; estadoClase = 'mal'; }
+
+                        const factorTxt = (acostada || brazosArriba) ? '—' : factor.toFixed(2);
+                        const factorClase = brazosArriba ? 'info' : (acostada ? 'info' : ((factor >= 0.9 && factor <= 1.1) ? 'ok' : 'mal'));
+
+                        html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img class="preview" src="' + BASE + carpeta + '/' + nombre + '"></td><td>' + m.altoBB + '</td><td>' + (altoRel*100).toFixed(0) + '%</td><td>' + m.anchoBB + '</td><td class="info">' + (anchoRel*100).toFixed(0) + '%</td><td>' + m.anchoCabeza + '</td><td class="' + factorClase + '">' + factorTxt + '</td><td>' + pose + '</td><td class="' + estadoClase + '">' + estadoTxt + '</td></tr>';
                     }
                 }
                 html += '</tbody></table>';
                 out.innerHTML = html;
-                estado.textContent = '✅ Listo. Revisa Factor y Proporciones.';
+                estado.textContent = '✅ Listo. Revisa la columna Estado.';
             } catch (e) {
                 estado.innerHTML = '❌ ' + e.message + '<br><small>Si dice 403, espera una hora (límite API GitHub).</small>';
             }
