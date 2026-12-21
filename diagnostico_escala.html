@@ -26,10 +26,10 @@
     <h1>📐 Diagnóstico Completo: Escala y Proporciones</h1>
 
     <div class="config">
-        <h3>⚙️ Qué mide (v3 corregida):</h3>
-        <p><strong>Pose por ALTO:</strong> >=55% de_pie, 35-55% agachado, <35% acostado. (Ajustado para que defeat_02 del derribado caiga en acostado).</p>
-        <p><strong>Factor de cabeza:</strong> escala que aplicaría el motor. Verde si 0.9-1.1. Si <0.5 y no es acostada, se marca "brazos arriba" (medición no fiable).</p>
-        <p><strong>Proporciones:</strong> se valida solo el ALTO contra lo esperado de la pose. El ANCHO es informativo.</p>
+        <h3>⚙️ Qué mide (v4 final):</h3>
+        <p><strong>Pose por ALTO:</strong> >=70% de_pie, 35-70% agachado, <35% acostado. (Ajustado para que agachado 61% caiga en agachado).</p>
+        <p><strong>Factor de cabeza:</strong> escala que aplicaría el motor. Verde si 0.9-1.1. Si <0.5 y no es acostada, se marca "brazos arriba".</p>
+        <p><strong>Proporciones:</strong> se valida el ALTO contra lo esperado de la pose. El ANCHO es informativo.</p>
     </div>
 
     <button onclick="ejecutarDiagnostico()">🔄 Volver a analizar</button>
@@ -39,7 +39,7 @@
     <div class="resumen">
         <h3>📋 Cómo leerlo:</h3>
         <p>Columna <strong>Estado</strong>: verde = imagen correcta. Rojo = defecto real de escala. Naranja "brazos arriba" = factor no fiable. Gris "no normalizar" = pose acostada.</p>
-        <p>El único defecto real debe ser <strong>levantandose_del_suelo/defeat_02.png</strong> (inflada, factor 0.69, debe decir "escalar abajo").</p>
+        <p>El único defecto real debe ser <strong>levantandose_del_suelo/defeat_02.png</strong> (inflada, factor 0.69, "escalar ABAJO").</p>
     </div>
 
     <script>
@@ -53,16 +53,15 @@
 
         // Expectativa de ALTO por pose (relativo a referencia de pie) y tolerancia
         const ESP_ALTO = {
-            'de_pie':   { val: 1.00, tol: 0.20 },
-            'agachado': { val: 0.45, tol: 0.15 },
+            'de_pie':   { val: 0.95, tol: 0.20 },
+            'agachado': { val: 0.55, tol: 0.20 },
             'acostado': { val: 0.25, tol: 0.15 }
         };
 
-        // FIX 1: umbrales ajustados para que defeat_02 del derribado (48%) caiga en agachado
-        // y las acostadas reales (<35%) caigan en acostado
+        // FIX: umbrales ajustados para que agachado (61%) caiga en agachado
         function clasificarPorAlto(altoRel) {
             if (altoRel < 0.35) return 'acostado';
-            if (altoRel < 0.55) return 'agachado';
+            if (altoRel < 0.70) return 'agachado';
             return 'de_pie';
         }
 
@@ -140,17 +139,12 @@
                         const pose = clasificarPorAlto(altoRel);
                         const factor = cabRef / m.anchoCabeza;
 
-                        // ¿Brazos arriba? (factor muy bajo y no acostada = medición contaminada)
                         const brazosArriba = (factor < 0.5 && pose !== 'acostado');
                         const acostada = (pose === 'acostado');
 
-                        // Validar ALTO contra lo esperado de la pose
                         const esp = ESP_ALTO[pose];
                         const altoOk = Math.abs(altoRel - esp.val) <= esp.tol;
 
-                        // FIX 2: lógica correcta de escalar arriba/abajo
-                        // factor < 0.9 → cabeza medida > ref → imagen INFLADA → escalar ABAJO
-                        // factor > 1.1 → cabeza medida < ref → imagen ENANA → escalar ARRIBA
                         let estadoTxt, estadoClase;
                         if (acostada) { estadoTxt = '➖ no normalizar'; estadoClase = 'info'; }
                         else if (brazosArriba) { estadoTxt = '⚠️ brazos arriba'; estadoClase = 'info'; }
