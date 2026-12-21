@@ -2,6 +2,8 @@
 // Un boton logico (ej golpe_derecho) elige la animacion segun la postura.
 // Posturas: 'de_pie', 'agachado', 'aire'.
 // Si la variante de la postura actual NO existe, el personaje NO hace nada.
+// EXCEPCION: el golpe derecho agachado reutiliza el golpe izquierdo agachado
+// porque es el unico golpe agachado que existe.
 
 function detectarPostura() {
     if (enAire) return 'aire';
@@ -13,7 +15,7 @@ function detectarPostura() {
 const variantes = {
     golpe_derecho: {
         de_pie:   'golpe_derecho_de_pie',
-        agachado: 'golpe_derecho_agachado',
+        agachado: 'golpe_izquierdo_agachado', // EXCEPCION: reutiliza el izquierdo
         aire:     'golpe_derecho_aire'
     },
     golpe_izquierdo: {
