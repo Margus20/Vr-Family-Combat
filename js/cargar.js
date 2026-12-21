@@ -47,6 +47,7 @@ document.write('<script src="js/estado.js"><\/script>');
 document.write('<script src="js/motor/utilidades.js"><\/script>');
 document.write('<script src="js/motor/interfaz.js"><\/script>');
 document.write('<script src="js/motor/normalizador.js"><\/script>');
+document.write('<script src="js/motor/overlay.js"><\/script>');
 document.write('<script src="js/motor/animacion.js"><\/script>');
 document.write('<script src="js/motor/estados.js"><\/script>');
 document.write('<script src="js/motor/precarga.js"><\/script>');
