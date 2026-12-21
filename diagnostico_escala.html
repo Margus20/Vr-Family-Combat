@@ -3,32 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diagnóstico de Escala y Cabeza</title>
+    <title>Diagnóstico Completo: Escala y Proporciones</title>
     <style>
-        body { background: #1a1a2e; color: #fff; font-family: Arial, sans-serif; padding: 20px; max-width: 980px; margin: 0 auto; }
+        body { background: #1a1a2e; color: #fff; font-family: Arial, sans-serif; padding: 20px; max-width: 1100px; margin: 0 auto; }
         h1 { color: #ffd700; text-align: center; }
         .config { background: #16213e; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffd700; }
         .config code { background: #000; padding: 2px 6px; border-radius: 4px; color: #00ff88; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #16213e; border-radius: 8px; overflow: hidden; }
-        th, td { padding: 9px; text-align: left; border-bottom: 1px solid #0f3460; font-size: 0.85em; }
+        th, td { padding: 8px; text-align: left; border-bottom: 1px solid #0f3460; font-size: 0.8em; }
         th { background: #0f3460; color: #ffd700; }
         .ok { color: #00ff88; font-weight: bold; }
         .mal { color: #ff6b6b; font-weight: bold; }
-        .horiz { color: #aaa; }
-        .preview { width: 42px; height: 56px; object-fit: contain; background: repeating-conic-gradient(#333 0% 25%, #555 0% 50%) 50% / 10px 10px; border: 1px solid #555; }
+        .preview { width: 40px; height: 50px; object-fit: contain; background: repeating-conic-gradient(#333 0% 25%, #555 0% 50%) 50% / 10px 10px; border: 1px solid #555; }
         .resumen { background: #0f3460; padding: 15px; border-radius: 8px; margin-top: 20px; }
         .fila-ref td { color: #ffd700; font-weight: bold; }
         #estado { text-align: center; padding: 20px; color: #aaa; }
         button { background: #ffd700; color: #000; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin: 10px auto; display: block; }
+        .prop-ok { color: #00ff88; }
+        .prop-mal { color: #ff6b6b; }
     </style>
 </head>
 <body>
-    <h1>📐 Diagnóstico de Cabeza y Factor de Escala</h1>
+    <h1>📐 Diagnóstico Completo: Escala y Proporciones</h1>
 
     <div class="config">
-        <h3>⚙️ Qué hace:</h3>
-        <p>Mide el <strong>ancho de la cabeza</strong> (la parte más alta del personaje) de cada imagen y lo compara con la cabeza de la referencia de pie. El <code>Factor</code> es el número que el motor aplicaría para igualar todas las cabezas. Si el factor es <span class="ok">0.9 a 1.1</span>, la imagen está bien de escala. Si está muy lejos, la IA la dibujó más grande o más pequeña.</p>
-        <p>Las poses <span class="horiz">acostadas</span> (más anchas que altas) se marcan como "no normalizar", porque su cabeza no está arriba y no necesitan corrección de escala.</p>
+        <h3>⚙️ Qué mide:</h3>
+        <p><strong>1. Factor de cabeza:</strong> compara el ancho de la cabeza con la referencia de pie. Si es 0.9-1.1, la escala está bien.</p>
+        <p><strong>2. Proporciones de pose:</strong> compara alto y ancho del bounding box con los valores esperados para cada tipo de pose.</p>
+        <ul>
+            <li><strong>De pie:</strong> alto 100%, ancho 100% (referencia).</li>
+            <li><strong>Agachado:</strong> alto ~60%, ancho ~120% (más bajo, un poco más ancho).</li>
+            <li><strong>Acostado:</strong> alto ~30%, ancho ~200% (muy bajo, muy ancho).</li>
+        </ul>
+        <p>Si una imagen sale con proporciones fuera de rango, la pose está mal dibujada (ej. un agachado que mide 90% de alto en vez de 60%).</p>
     </div>
 
     <button onclick="ejecutarDiagnostico()">🔄 Volver a analizar</button>
@@ -37,8 +44,7 @@
 
     <div class="resumen">
         <h3>📋 Cómo leerlo:</h3>
-        <p>Revisa la columna <strong>Factor</strong>. En las imágenes de pie, caminando y corriendo debería salir cerca de 1.0. Si <strong>defeat_02 de levantarse</strong> sale con un factor bajo (ej. 0.65) significa que está dibujada grande y el motor la encogería a 0.65. Si <strong>caminando 01 y 04</strong> salen con factor alto (ej. 1.2) el motor las agrandaría.</p>
-        <p>Si ves alguna imagen de pie con un factor raro porque tiene los brazos por encima de la cabeza, anótala: esa sería la única excepción a declarar manualmente. El resto se arregla solo.</p>
+        <p>Revisa las columnas <strong>Factor</strong> (escala) y <strong>Proporciones</strong> (pose). Si ambas están en verde, la imagen está perfecta. Si Factor está rojo, la escala está mal (regenera o escala). Si Proporciones está rojo, la pose está mal dibujada (regenera pidiendo las proporciones correctas).</p>
     </div>
 
     <script>
@@ -49,6 +55,21 @@
             'caminando','caminando_atras','corriendo','derribado_al_suelo','levantandose_del_suelo'
         ];
         const CARPETA_REF = 'posicion_inicial';
+
+        // Proporciones esperadas según el tipo de pose (relativo a la referencia de pie)
+        const POSE_ESPERADA = {
+            'de_pie': { alto: 1.0, ancho: 1.0, tolerancia: 0.15 },
+            'agachado': { alto: 0.6, ancho: 1.2, tolerancia: 0.2 },
+            'acostado': { alto: 0.3, ancho: 2.0, tolerancia: 0.3 }
+        };
+
+        // Clasificación automática de pose según relación alto/ancho
+        function clasificarPose(alto, ancho) {
+            const relacion = ancho / alto;
+            if (relacion > 1.5) return 'acostado';
+            if (alto < ancho * 0.8) return 'agachado';
+            return 'de_pie';
+        }
 
         async function listarPngs(carpeta) {
             const resp = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + BASE + carpeta);
@@ -79,7 +100,6 @@
                     }
                     if (area === 0) { resolve({ error: 'vacia' }); return; }
                     const altoBB = maxY - minY, anchoBB = maxX - minX;
-                    // Franja de la coronilla: primeras filas del bounding box
                     const franja = Math.max(6, Math.round(altoBB * 0.10));
                     let hMinX = img.width, hMaxX = 0;
                     for (let y = minY; y < Math.min(img.height, minY + franja); y++) {
@@ -90,8 +110,8 @@
                         }
                     }
                     const anchoCabeza = hMaxX - hMinX;
-                    const horizontal = anchoBB > altoBB * 1.4; // pose acostada
-                    resolve({ anchoBB, altoBB, area, anchoCabeza, horizontal });
+                    const pose = clasificarPose(altoBB, anchoBB);
+                    resolve({ altoBB, anchoBB, area, anchoCabeza, pose });
                 };
                 img.onerror = () => resolve({ error: 'no cargó' });
                 img.src = src;
@@ -108,30 +128,42 @@
                 const ref = await medir(BASE + CARPETA_REF + '/' + refFiles[0]);
                 if (ref.error) throw new Error('Ref no medible');
                 const cabRef = ref.anchoCabeza;
-                html += '<table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Vista</th><th>Cabeza px</th><th>Factor</th><th>Acción</th></tr></thead><tbody>';
-                html += '<tr class="fila-ref"><td>REFERENCIA</td><td>' + refFiles[0] + '</td><td><img class="preview" src="' + BASE + CARPETA_REF + '/' + refFiles[0] + '"></td><td>' + cabRef + '</td><td>1.00</td><td>base</td></tr>';
+                const altoRef = ref.altoBB, anchoRef = ref.anchoBB;
+
+                html += '<table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Vista</th><th>Alto</th><th>Ancho</th><th>Cabeza</th><th>Factor</th><th>Pose</th><th>Proporciones</th></tr></thead><tbody>';
+                html += '<tr class="fila-ref"><td>REFERENCIA</td><td>' + refFiles[0] + '</td><td><img class="preview" src="' + BASE + CARPETA_REF + '/' + refFiles[0] + '"></td><td>' + altoRef + '</td><td>' + anchoRef + '</td><td>' + cabRef + '</td><td>1.00</td><td>de_pie</td><td>base</td></tr>';
+
                 for (const carpeta of CARPETAS) {
                     estado.textContent = '🔎 ' + carpeta;
                     let files;
                     try { files = await listarPngs(carpeta); }
-                    catch (e) { html += '<tr><td colspan="6" style="color:#ff6b6b;">⚠️ ' + carpeta + ': ' + e.message + '</td></tr>'; continue; }
+                    catch (e) { html += '<tr><td colspan="9" style="color:#ff6b6b;">⚠️ ' + carpeta + ': ' + e.message + '</td></tr>'; continue; }
                     for (const nombre of files) {
                         const m = await medir(BASE + carpeta + '/' + nombre);
-                        if (m.error) { html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td colspan="4" style="color:#ff6b6b;">' + m.error + '</td></tr>'; continue; }
-                        if (m.horizontal) {
-                            html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img class="preview" src="' + BASE + carpeta + '/' + nombre + '"></td><td class="horiz">acostada</td><td class="horiz">—</td><td class="horiz">no normalizar</td></tr>';
-                            continue;
-                        }
+                        if (m.error) { html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td colspan="7" style="color:#ff6b6b;">' + m.error + '</td></tr>'; continue; }
+
                         const factor = cabRef / m.anchoCabeza;
-                        const ok = factor >= 0.9 && factor <= 1.1;
-                        html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img class="preview" src="' + BASE + carpeta + '/' + nombre + '"></td><td>' + m.anchoCabeza + '</td><td class="' + (ok ? 'ok' : 'mal') + '">' + factor.toFixed(2) + '</td><td class="' + (ok ? 'ok' : 'mal') + '">' + (ok ? '✅ bien' : '🔧 corregir') + '</td></tr>';
+                        const factorOk = factor >= 0.9 && factor <= 1.1;
+
+                        // Validar proporciones según la pose detectada
+                        const esperada = POSE_ESPERADA[m.pose];
+                        const altoRel = m.altoBB / altoRef;
+                        const anchoRel = m.anchoBB / anchoRef;
+                        const altoOk = Math.abs(altoRel - esperada.alto) < esperada.tolerancia;
+                        const anchoOk = Math.abs(anchoRel - esperada.ancho) < esperada.tolerancia;
+                        const propOk = altoOk && anchoOk;
+
+                        const propText = (altoOk ? '✅' : '❌') + ' alto ' + (altoRel * 100).toFixed(0) + '% / ' +
+                                        (anchoOk ? '✅' : '❌') + ' ancho ' + (anchoRel * 100).toFixed(0) + '%';
+
+                        html += '<tr><td>' + carpeta + '</td><td>' + nombre + '</td><td><img class="preview" src="' + BASE + carpeta + '/' + nombre + '"></td><td>' + m.altoBB + '</td><td>' + m.anchoBB + '</td><td>' + m.anchoCabeza + '</td><td class="' + (factorOk ? 'ok' : 'mal') + '">' + factor.toFixed(2) + '</td><td>' + m.pose + '</td><td class="' + (propOk ? 'prop-ok' : 'prop-mal') + '">' + propText + '</td></tr>';
                     }
                 }
                 html += '</tbody></table>';
                 out.innerHTML = html;
-                estado.textContent = '✅ Listo. Revisa la columna Factor.';
+                estado.textContent = '✅ Listo. Revisa Factor y Proporciones.';
             } catch (e) {
-                estado.innerHTML = '❌ ' + e.message + '<br><small>Si dice 403, espera una hora (límite de la API de GitHub).</small>';
+                estado.innerHTML = '❌ ' + e.message + '<br><small>Si dice 403, espera una hora (límite API GitHub).</small>';
             }
         }
         ejecutarDiagnostico();
