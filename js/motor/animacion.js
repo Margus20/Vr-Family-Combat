@@ -28,6 +28,7 @@ function animar(nombre, modo) {
         personaje.style.bottom = 'calc(' + SUELO + '% + ' + bajadaPx + 'px)';
     }
     personaje.src = anim.frames[0];
+    aplicarNormalizacion(); // NUEVO: aplicar escala despues de cambiar src
     if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, 0);
     info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase 1/' + total + (repetir ? ' [BUCLE]' : '');
     const intervalo = 1000 / anim.fps;
@@ -55,6 +56,7 @@ function animar(nombre, modo) {
                 }
                 frameActual = 0;
                 personaje.src = anim.frames[0];
+                aplicarNormalizacion(); // NUEVO: aplicar escala despues de cambiar src
                 info.textContent = '🔁 ' + nombre.toUpperCase() + ' · fase 1/' + total + ' [BUCLE]';
                 if (anim.desplazamiento) {
                     personaje.style.left = posicionActual + '%';
@@ -88,6 +90,7 @@ function animar(nombre, modo) {
             }
         } else {
             personaje.src = anim.frames[frameActual];
+            aplicarNormalizacion(); // NUEVO: aplicar escala despues de cambiar src
             info.textContent = (repetir ? '🔁 ' : '▶ ') + nombre.toUpperCase() + ' · fase ' + (frameActual + 1) + '/' + total + (repetir ? ' [BUCLE]' : '');
             if (anim.desplazamiento || anim.elevacion) aplicarDesplazamiento(anim, frameActual / total);
         }
