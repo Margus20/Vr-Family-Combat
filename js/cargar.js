@@ -12,7 +12,8 @@ const movimientos = [
     'derribado_al_suelo',
     'levantandose_del_suelo',
     'salto',
-    'salto_mortal'
+    'salto_mortal',
+    'salto_mortal_adelante'
 ];
 
 const acciones = ['girar'];
