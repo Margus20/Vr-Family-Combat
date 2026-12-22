@@ -8,7 +8,7 @@
     --color-pasto: #228B22;
     --color-pasto-oscuro: #1a6b1a;
 
-    /* Colores de botones */
+    /* Colores de botones (los existentes se mantienen, los nuevos se agregan al final) */
     --btn-movimiento-1: #4CAF50;
     --btn-movimiento-2: #2E7D32;
     --btn-ataque-1: #e94560;
@@ -21,6 +21,14 @@
     --btn-reaccion-2: #37474F;
     --btn-sistema-1: #9C27B0;
     --btn-sistema-2: #6A1B9A;
+    --btn-amarillo-1: #FFD700;
+    --btn-amarillo-2: #FFA500;
+    --btn-gris-claro-1: #9E9E9E;
+    --btn-gris-claro-2: #616161;
+    --btn-gris-oscuro-1: #424242;
+    --btn-gris-oscuro-2: #212121;
+    --btn-verde-lima-1: #76FF03;
+    --btn-verde-lima-2: #64DD17;
 
     /* Sombras y transparencias */
     --sombra-boton: rgba(0,0,0,0.3);
