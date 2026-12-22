@@ -1,7 +1,7 @@
-// Boton: Salto (un solo toque, color verde de movimiento)
+// Boton: Salto (un solo toque, color azul, centro)
 botones.push({
     anim: 'salto',
-    etiqueta: '⬆️ Salto',
-    clase: 'btn-movimiento',
+    etiqueta: 'Salto',
+    clase: 'btn-defensa btn-centro',
     dual: false
 });
