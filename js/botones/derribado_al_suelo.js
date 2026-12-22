@@ -5,6 +5,6 @@
 botones.push({
     anim: 'derribado_al_suelo',
     etiqueta: 'Derribado',
-    clase: 'btn-sistema',
+    clase: 'btn-sistema btn-centro',
     dual: false
 });
