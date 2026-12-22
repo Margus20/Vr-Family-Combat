@@ -21,7 +21,7 @@ const movimientos = [
 const acciones = ['girar'];
 
 // Golpes con variantes por postura
-const golpes = ['golpe_derecho', 'golpe_izquierdo', 'patada_derecha', 'patada_izquierda', 'uppercut'];
+const golpes = ['golpe_derecho', 'golpe_izquierdo', 'patada_derecha', 'patada_izquierda', 'uppercut', 'poder'];
 
 const conBoton = movimientos.concat(acciones).concat(golpes);
 
@@ -56,6 +56,7 @@ document.write('<script src="js/motor/overlay.js"><\/script>');
 document.write('<script src="js/motor/animacion.js"><\/script>');
 document.write('<script src="js/motor/estados.js"><\/script>');
 document.write('<script src="js/motor/precarga.js"><\/script>');
+document.write('<script src="js/motor/proyectil.js"><\/script>');
 
 // 6. Controlador principal
 document.write('<script src="js/controlador.js"><\/script>');
