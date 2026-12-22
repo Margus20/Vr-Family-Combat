@@ -1,7 +1,8 @@
-// Boton: Uppercut (golpe ascendente de box, un solo toque, color rojo de combate)
+// Boton: Uppercut (verde lima, lados)
+// Golpe ascendente de box, diferenciado visualmente de los golpes normales.
 botones.push({
     anim: 'uppercut',
-    etiqueta: '🥊 Uppercut',
-    clase: 'btn-ataque',
+    etiqueta: 'Uppercut',
+    clase: 'btn-verde-lima',
     dual: false
 });
