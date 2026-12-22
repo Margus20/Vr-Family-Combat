@@ -47,10 +47,27 @@
     50% { box-shadow: 0 0 1.2vw var(--color-dorado), inset 0 0 0.6vw rgba(255,215,0,0.6); }
 }
 
-/* Colores de botones por categoría */
+/* Colores de botones por categoría (existentes, se mantienen) */
 .btn-movimiento { background: linear-gradient(135deg, var(--btn-movimiento-1), var(--btn-movimiento-2)); }
 .btn-ataque { background: linear-gradient(135deg, var(--btn-ataque-1), var(--btn-ataque-2)); }
 .btn-defensa { background: linear-gradient(135deg, var(--btn-defensa-1), var(--btn-defensa-2)); }
 .btn-especial { background: linear-gradient(135deg, var(--btn-especial-1), var(--btn-especial-2)); }
 .btn-reaccion { background: linear-gradient(135deg, var(--btn-reaccion-1), var(--btn-reaccion-2)); }
 .btn-sistema { background: linear-gradient(135deg, var(--btn-sistema-1), var(--btn-sistema-2)); }
+
+/* Nuevos colores de botones (agregados) */
+.btn-amarillo { background: linear-gradient(135deg, var(--btn-amarillo-1), var(--btn-amarillo-2)); color: #000; }
+.btn-gris-claro { background: linear-gradient(135deg, var(--btn-gris-claro-1), var(--btn-gris-claro-2)); }
+.btn-gris-oscuro { background: linear-gradient(135deg, var(--btn-gris-oscuro-1), var(--btn-gris-oscuro-2)); }
+.btn-verde-lima { background: linear-gradient(135deg, var(--btn-verde-lima-1), var(--btn-verde-lima-2)); color: #000; }
+
+/* Clases de posición para el grid */
+.btn-centro {
+    grid-column: span 2;
+}
+
+@media (min-width: 500px) {
+    .btn-centro {
+        grid-column: span 1;
+    }
+}
