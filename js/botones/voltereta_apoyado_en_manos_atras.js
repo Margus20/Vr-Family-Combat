@@ -1,7 +1,8 @@
-// Boton: Voltereta apoyada en manos hacia atras (desplazamiento rastrero, color verde de movimiento)
+// Boton: Voltereta apoyada en manos hacia atras (gris oscuro, lados)
+// Desplazamiento rastrero, diferenciado visualmente de los desplazamientos de pie.
 botones.push({
     anim: 'voltereta_apoyado_en_manos_atras',
-    etiqueta: '🤸 Voltereta atrás',
-    clase: 'btn-movimiento',
+    etiqueta: 'Voltereta atrás',
+    clase: 'btn-gris-oscuro',
     dual: false
 });
