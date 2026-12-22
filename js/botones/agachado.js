@@ -4,7 +4,7 @@
 botones.push({
     anim: 'agachado',
     etiqueta: 'Agachado',
-    clase: 'btn-movimiento',
+    clase: 'btn-amarillo btn-centro',
     dual: true,
     hold: 'pose'
 });
