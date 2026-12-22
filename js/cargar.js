@@ -58,6 +58,8 @@ document.write('<script src="js/motor/animacion.js"><\/script>');
 document.write('<script src="js/motor/estados.js"><\/script>');
 document.write('<script src="js/motor/precarga.js"><\/script>');
 document.write('<script src="js/motor/proyectil.js"><\/script>');
+document.write('<script src="js/escenarios.js"><\/script>');
+document.write('<script src="js/motor/escenario.js"><\/script>');
 
 // 6. Controlador principal
 document.write('<script src="js/controlador.js"><\/script>');
