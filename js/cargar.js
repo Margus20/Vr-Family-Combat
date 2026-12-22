@@ -14,7 +14,8 @@ const movimientos = [
     'salto',
     'salto_mortal',
     'salto_mortal_adelante',
-    'voltereta_apoyado_en_manos'
+    'voltereta_apoyado_en_manos',
+    'voltereta_apoyado_en_manos_atras'
 ];
 
 const acciones = ['girar'];
