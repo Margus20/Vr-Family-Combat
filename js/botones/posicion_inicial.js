@@ -5,7 +5,7 @@
 botones.push({
     anim: 'posicion_inicial',
     etiqueta: 'Posición inicial',
-    clase: 'btn-movimiento',
+    clase: 'btn-amarillo btn-centro',
     dual: true,
     hold: 'loop'
 });
