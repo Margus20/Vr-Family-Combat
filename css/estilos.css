@@ -136,3 +136,8 @@ h1 {
         grid-template-columns: repeat(8, 1fr);
     }
 }
+
+/* Ocultar elementos decorativos del escenario (siguen en el DOM, solo no se ven) */
+.oculto {
+    display: none !important;
+}
