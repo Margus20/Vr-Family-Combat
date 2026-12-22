@@ -1,4 +1,5 @@
 // Animacion: Ganador (celebracion de victoria, 4 fotogramas).
+// terminal: true -> se queda en el ultimo fotograma (no vuelve a posicion inicial).
 // Sin elevacion ni desplazamiento: se ejecuta en el sitio.
 // fps: cuanto dura cada fotograma. Ajustalo si la celebracion se ve muy rapida o muy lenta.
 
@@ -10,5 +11,6 @@ animaciones.ganador = {
         R + 'ganador/04.png'
     ],
     fps: 8,
-    loop: false
+    loop: false,
+    terminal: true
 };
