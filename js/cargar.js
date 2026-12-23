@@ -56,6 +56,7 @@ animacionesBloqueo.forEach(function(n) {
 document.write('<script src="js/variantes.js"><\/script>');
 
 // 5. Motor del juego (modularizado en js/motor/)
+document.write('<script src="js/jugadores.js"><\/script>');
 document.write('<script src="js/estado.js"><\/script>');
 document.write('<script src="js/motor/utilidades.js"><\/script>');
 document.write('<script src="js/motor/interfaz.js"><\/script>');
