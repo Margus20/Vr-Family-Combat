@@ -4,8 +4,6 @@
 const movimientos = [
     'posicion_inicial',
     'agachado',
-    'bloqueo_agachado',
-    'bloqueo_de_pie',
     'caminando',
     'caminando_atras',
     'corriendo',
@@ -19,10 +17,16 @@ const movimientos = [
     'ganador'
 ];
 
-const acciones = ['girar'];
+// 'bloqueo' es accion: genera boton y controlador, pero NO busca animacion propia,
+// porque reutiliza bloqueo_de_pie y bloqueo_agachado segun la postura.
+const acciones = ['girar', 'bloqueo'];
 
 // Golpes con variantes por postura
 const golpes = ['golpe_derecho', 'golpe_izquierdo', 'patada_derecha', 'patada_izquierda', 'uppercut', 'poder'];
+
+// Animaciones de bloqueo: ya no son botones propios, pero sus fotogramas se siguen
+// cargando porque el boton fusionado 'bloqueo' las reutiliza segun la postura.
+const animacionesBloqueo = ['bloqueo_de_pie', 'bloqueo_agachado'];
 
 const conBoton = movimientos.concat(acciones).concat(golpes);
 
@@ -42,6 +46,9 @@ movimientos.forEach(function(n) {
     document.write('<script src="js/animaciones/' + n + '.js"><\/script>');
 });
 golpes.forEach(function(n) {
+    document.write('<script src="js/animaciones/' + n + '.js"><\/script>');
+});
+animacionesBloqueo.forEach(function(n) {
     document.write('<script src="js/animaciones/' + n + '.js"><\/script>');
 });
 
