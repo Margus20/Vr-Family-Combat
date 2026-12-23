@@ -11,7 +11,7 @@ animaciones.ganador = {
         R + 'ganador/03.png',
         R + 'ganador/04.png'
     ],
-    fps: 2,
+    fps: 1,
     loop: false,
     terminal: true
 };
