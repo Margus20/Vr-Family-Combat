@@ -14,7 +14,8 @@ const movimientos = [
     'salto_mortal_adelante',
     'voltereta_apoyado_en_manos',
     'voltereta_apoyado_en_manos_atras',
-    'ganador'
+    'ganador',
+    'golpe_recibido'
 ];
 
 // 'bloqueo' es accion: genera boton y controlador, pero NO busca animacion propia,
