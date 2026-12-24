@@ -1,15 +1,21 @@
-// Animacion: Salto (parabola con elevacion, un solo toque)
-// elevacion: pixeles que sube el personaje en el punto mas alto de la parabela.
-// fps: velocidad de los fotogramas (8 = salto de medio segundo aprox).
-// Ajusta elevacion si lo ves muy alto o muy bajo.
+// Animacion: Salto (parabola con elevacion, un solo toque).
+// elevacion: pixeles que sube el personaje en el punto mas alto de la parabola.
+// fps: velocidad de los fotogramas.
+// Tiempos en el aire = frames / fps. Con 7 frames a 7 fps son 1000 ms,
+// tiempo suficiente para activar un golpe o patada en el aire.
+// El fotograma del pico (jump_03) se repite 3 veces para dar sensacion de flotar.
 
 animaciones.salto = {
     frames: [
         R + 'salto/jump_01.png',
         R + 'salto/jump_02.png',
-        R + 'salto/jump_03.png'
+        R + 'salto/jump_03.png',
+        R + 'salto/jump_03.png',
+        R + 'salto/jump_03.png',
+        R + 'salto/jump_02.png',
+        R + 'salto/jump_01.png'
     ],
-    fps: 8,
+    fps: 7,
     loop: false,
-    elevacion: 100
+    elevacion: 120
 };
